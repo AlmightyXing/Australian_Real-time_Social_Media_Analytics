@@ -15,7 +15,7 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.unimelb.edu.au/xchen4347/comp24_team_18.git
+git remote add origin https://gitlab.unimelb.edu.au/xchen4347/COMP90024_team_18.git
 git branch -M main
 git push -uf origin main
 ```
