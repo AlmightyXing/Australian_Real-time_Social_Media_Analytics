@@ -1,0 +1,41 @@
+stages:
+  - lint
+  - test
+  - build
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+lint:
+  stage: lint
+  image: python:3.11
+  script:
+    - pip install -e backend[dev]
+    - python -m compileall backend/src
+
+test:
+  stage: test
+  image: python:3.11
+  script:
+    - pip install -e backend[dev]
+    - pytest test
+
+build_backend_image:
+  stage: build
+  script:
+    - echo "Placeholder: build and push backend image from backend/Dockerfile"
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+deploy_k8s:
+  stage: deploy
+  script:
+    - echo "Placeholder: deploy manifests from infra/kubernetes"
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
