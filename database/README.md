@@ -10,12 +10,15 @@ The ElasticSearch component is used for data management and analytics for the pr
 
 The current test index name is:
 
+~~~text
 australia_food_drink_posts
+~~~
 
 This index stores social media posts related to food and drinks. Each document may include platform information, post text, extracted food/drink terms, sentiment score, and engagement counts.
 
 ## Folder structure
 
+~~~text
 database/
 ├── index-templates/
 ├── mappings/
@@ -27,66 +30,73 @@ database/
 │   ├── create_index.py
 │   └── insert_sample.py
 └── README.md
+~~~
 
 Sample data is stored in:
 
+~~~text
 data/sample_posts.json
+~~~
 
 ## Files
 
 ### Mapping
 
-database/mappings/social_food_posts_mapping.json
+`database/mappings/social_food_posts_mapping.json`
 
 This file defines the ElasticSearch mapping for the social media food/drink post index.
 
 Main fields include:
 
-- platform
-- source
-- post_id
-- text
-- created_at
-- location_hint
-- food_terms
-- drink_terms
-- all_terms
-- sentiment_score
-- sentiment_label
-- like_count
-- reply_count
-- url
+- `platform`
+- `source`
+- `post_id`
+- `text`
+- `created_at`
+- `location_hint`
+- `food_terms`
+- `drink_terms`
+- `all_terms`
+- `sentiment_score`
+- `sentiment_label`
+- `like_count`
+- `reply_count`
+- `url`
 
 ### Queries
 
-database/queries/top_terms.json
+`database/queries/top_terms.json`
 
-This query returns the most frequently mentioned food/drink terms using a terms aggregation on all_terms.
+This query returns the most frequently mentioned food/drink terms using a terms aggregation on `all_terms`.
 
-database/queries/term_sentiment_ranking.json
+`database/queries/term_sentiment_ranking.json`
 
 This query ranks food/drink terms by their average sentiment score.
 
 ### Scripts
 
-database/scripts/create_index.py
+`database/scripts/create_index.py`
 
 This script creates the ElasticSearch index using the mapping file.
 
-database/scripts/insert_sample.py
+`database/scripts/insert_sample.py`
 
-This script inserts sample social media post data from data/sample_posts.json into the ElasticSearch index.
+This script inserts sample social media post data from `data/sample_posts.json` into the ElasticSearch index.
 
 ## Tested workflow
 
 The current ElasticSearch workflow has been tested through Kubernetes port-forwarding:
 
+~~~bash
 kubectl port-forward service/elasticsearch-es-http -n elastic 9200:9200
+~~~
 
 Then the scripts were tested locally with:
 
+~~~bash
 python database/scripts/create_index.py
 python database/scripts/insert_sample.py
+~~~
 
 The sample data was successfully inserted and queried using the provided ElasticSearch query files.
 
