@@ -95,11 +95,15 @@ uvicorn app.main:app --app-dir backend/src --reload
 
 The starter API will be available at `http://localhost:8000`, with OpenAPI docs at `http://localhost:8000/docs`.
 
+Local development is the right first step for now. For the assignment, the final system should also run on the cloud / NeCTAR environment, but the backend API contract and notebook integration can and should be developed locally first.
+
 ### 5. Open the Jupyter frontend
 
 ```bash
 jupyter notebook frontend/
 ```
+
+Start by testing the notebook against the local backend. Once the backend contract is stable, the same notebook can later point to the cloud-hosted API base URL.
 
 ## Testing
 

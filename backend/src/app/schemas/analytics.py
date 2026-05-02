@@ -1,0 +1,42 @@
+from pydantic import BaseModel, Field
+
+
+class AnalyticsFilter(BaseModel):
+    platform: str | None = Field(default=None, description="Optional platform filter.")
+    topic: str | None = Field(default=None, description="Optional topic or keyword filter.")
+    days: int | None = Field(default=None, description="Optional lookback window in days.")
+
+
+class SummaryMetric(BaseModel):
+    name: str
+    value: float
+    unit: str
+    description: str
+
+
+class SummaryResponse(BaseModel):
+    filters: AnalyticsFilter
+    metrics: list[SummaryMetric]
+
+
+class TimeSeriesPoint(BaseModel):
+    timestamp: str
+    value: float
+
+
+class TrendResponse(BaseModel):
+    metric: str
+    filters: AnalyticsFilter
+    points: list[TimeSeriesPoint]
+
+
+class ComparisonEntry(BaseModel):
+    platform: str
+    posts: int
+    average_sentiment: float
+
+
+class PlatformComparisonResponse(BaseModel):
+    topic: str
+    items: list[ComparisonEntry]
+

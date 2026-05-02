@@ -8,6 +8,7 @@ This folder contains the backend source code for the assignment, including the R
 - environment-driven configuration
 - simple test entry point
 - easy future integration with ElasticSearch and Fission
+- stable JSON contracts for the Jupyter Notebook frontend
 
 ## Planned Stack
 
@@ -21,3 +22,26 @@ This folder contains the backend source code for the assignment, including the R
 - `src/`: API application code
 - `fission/`: stream ingestion placeholders
 - `kubernetes/`: deployment manifests
+
+## Current API Direction
+
+The starter backend now exposes notebook-facing endpoints for:
+
+- dataset catalog discovery
+- summary analytics
+- simple trend series for charts
+- platform comparison views
+- ingestion job registration placeholders
+
+These responses currently use mock/sample data so frontend notebook work can begin before ElasticSearch integration is ready.
+
+## Recommended Next Step
+
+Develop and validate the backend locally first:
+
+1. run the FastAPI service on your laptop
+2. confirm the Jupyter Notebook can call the REST endpoints
+3. replace mock/sample responses with ElasticSearch-backed queries
+4. deploy the same service to the cloud / Kubernetes environment
+
+This matches the assignment workflow well: local development for speed, cloud deployment for final integration and demonstration.
