@@ -1,0 +1,11 @@
+{
+  "size": 0,
+  "aggs": {
+    "top_terms": {
+      "terms": {
+        "field": "all_terms",
+        "size": 20
+      }
+    }
+  }
+}
