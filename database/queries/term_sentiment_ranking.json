@@ -1,0 +1,21 @@
+{
+  "size": 0,
+  "aggs": {
+    "terms": {
+      "terms": {
+        "field": "all_terms",
+        "size": 20,
+        "order": {
+          "avg_sentiment": "desc"
+        }
+      },
+      "aggs": {
+        "avg_sentiment": {
+          "avg": {
+            "field": "sentiment_score"
+          }
+        }
+      }
+    }
+  }
+}
