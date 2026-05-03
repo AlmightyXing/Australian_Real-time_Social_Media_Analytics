@@ -15,7 +15,7 @@ from textblob import TextBlob
 from bs4 import BeautifulSoup
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
-INGEST_FUNCTION_PATH = "/ingest-data"
+INGEST_FUNCTION_PATH = "/ingest-data" # THIS SHOULD BE DEFINED AFTER RELATIVEP PATH IS LOCATED
 
 FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
@@ -171,3 +171,50 @@ class DataHarvester:
                 print(f"Error fetching weather data for {city}: {e}")
 
         return weather
+    
+def main():
+    harvester = DataHarvester()
+    report = []
+
+    # ========== Mastodon ==========
+    try:
+        print("[Harvester] Start Fetching data from Mastodon...")
+        mastodon_posts = harvester.fetch_mastodon()
+
+        for post in mastodon_posts:
+            response = requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+            if response.status_code == 201:
+                print(f"[Success]: Mastodon post {post['post_id']} has been ingested.")
+            else:
+                print(f"[Error]: Failed to ingest Mastodon post {post['post_id']}: {response.text}")
+
+        report.append(f"[Mastodon]: Fetched {len(mastodon_posts)} posts")
+    
+    except Exception as e:
+        print(f"[Error]: Mastodon harvesting: {e}")
+
+    # ========== BlueSky ==========
+
+    # ========== GDELT ==========
+
+    # ========== BoM Weather ==========
+    try:
+        print("[Harvester] Start Fetching data from BoM Weather...")
+        weather_posts = harvester.fetch_bom_weather()
+
+        for weather in weather_posts:
+            response = requests.post(INGEST_FUNCTION_PATH, json=weather, timeout=5)
+            if response.status_code == 201:
+                print(f"[Success]: Weather data for {weather['source']} has been ingested.")
+            else:
+                print(f"[Error]: Failed to ingest weather data for {weather['source']}: {response.text}")
+
+        report.append(f"[BoM Weather]: Fetched weather data for {len(weather_posts)} cities")
+    
+    except Exception as e:
+        print(f"[Error]: BoM Weather harvesting: {e}")
+
+    return "\n".join(report)
+
+if __name__ == "__main__":
+    main()
