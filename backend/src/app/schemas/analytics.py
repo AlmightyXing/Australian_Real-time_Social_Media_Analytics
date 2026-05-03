@@ -4,7 +4,11 @@ from pydantic import BaseModel, Field
 class AnalyticsFilter(BaseModel):
     platform: str | None = Field(default=None, description="Optional platform filter.")
     topic: str | None = Field(default=None, description="Optional topic or keyword filter.")
-    days: int | None = Field(default=None, description="Optional lookback window in days.")
+    days: int | None = Field(
+        default=None,
+        description="Optional lookback window in days.",
+        ge=1,
+    )
 
 
 class SummaryMetric(BaseModel):
@@ -39,4 +43,10 @@ class ComparisonEntry(BaseModel):
 class PlatformComparisonResponse(BaseModel):
     topic: str
     items: list[ComparisonEntry]
+
+
+class AnalyticsCapabilitiesResponse(BaseModel):
+    supported_platforms: list[str]
+    supported_metrics: list[str]
+    default_lookback_days: int
 

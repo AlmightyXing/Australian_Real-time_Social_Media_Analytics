@@ -1,4 +1,6 @@
+from app.core.config import settings
 from app.schemas.analytics import (
+    AnalyticsCapabilitiesResponse,
     AnalyticsFilter,
     ComparisonEntry,
     PlatformComparisonResponse,
@@ -7,18 +9,40 @@ from app.schemas.analytics import (
     TimeSeriesPoint,
     TrendResponse,
 )
+from app.services.elasticsearch.client import ElasticSearchRepository
 
 
 class AnalyticsService:
     """Temporary notebook-facing analytics contract with mock data."""
+
+    supported_metrics = {"post_count", "average_sentiment"}
+    supported_platforms = {"reddit", "mastodon", "bluesky", "gdelt"}
+
+    def __init__(self) -> None:
+        self.repository = ElasticSearchRepository(
+            url=settings.elasticsearch_url,
+            index_name=settings.elasticsearch_index,
+        )
+
+    def get_capabilities(self) -> AnalyticsCapabilitiesResponse:
+        return AnalyticsCapabilitiesResponse(
+            supported_platforms=sorted(self.supported_platforms),
+            supported_metrics=sorted(self.supported_metrics),
+            default_lookback_days=7,
+        )
 
     def get_summary(
         self,
         *,
         platform: str | None = None,
         topic: str | None = None,
-        days: int | None = None,
+        days: int | None = 7,
     ) -> SummaryResponse:
+        _query_shape = self.repository.summary_query_shape(
+            platform=platform,
+            topic=topic,
+            days=days or 7,
+        )
         filters = AnalyticsFilter(platform=platform, topic=topic, days=days)
         return SummaryResponse(
             filters=filters,
@@ -52,6 +76,16 @@ class AnalyticsService:
         topic: str | None = None,
         days: int = 7,
     ) -> TrendResponse:
+        if metric not in self.supported_metrics:
+            supported = ", ".join(sorted(self.supported_metrics))
+            raise ValueError(f"Unsupported metric '{metric}'. Supported metrics: {supported}")
+
+        _query_shape = self.repository.trend_query_shape(
+            metric=metric,
+            platform=platform,
+            topic=topic,
+            days=days,
+        )
         filters = AnalyticsFilter(platform=platform, topic=topic, days=days)
         points = [
             TimeSeriesPoint(timestamp="2026-04-26", value=120.0),
@@ -65,6 +99,7 @@ class AnalyticsService:
         return TrendResponse(metric=metric, filters=filters, points=points[:days])
 
     def compare_platforms(self, *, topic: str) -> PlatformComparisonResponse:
+        _query_shape = self.repository.platform_comparison_query_shape(topic=topic)
         return PlatformComparisonResponse(
             topic=topic,
             items=[

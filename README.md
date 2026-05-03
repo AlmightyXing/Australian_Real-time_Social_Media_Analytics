@@ -97,6 +97,15 @@ The starter API will be available at `http://localhost:8000`, with OpenAPI docs 
 
 Local development is the right first step for now. For the assignment, the final system should also run on the cloud / NeCTAR environment, but the backend API contract and notebook integration can and should be developed locally first.
 
+The current notebook-facing backend prototype supports these platform values in analytics queries:
+
+- `reddit`
+- `mastodon`
+- `bluesky`
+- `gdelt`
+
+These align with the assignment's main social and news data sources. The list can be expanded later if the team agrees on additional sources or a refined data model.
+
 ### 5. Open the Jupyter frontend
 
 ```bash
@@ -114,6 +123,13 @@ pytest test
 ```
 
 At this stage the repository only includes a basic health-check test as a starter.
+
+Current backend validation also includes:
+
+- request parameter validation for analytics endpoints
+- supported platform / metric discovery through `GET /api/v1/analytics/capabilities`
+- ingestion payload validation
+- contract tests for notebook-facing API responses
 
 ## Notes for the Final Submission
 

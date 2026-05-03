@@ -28,12 +28,24 @@ This folder contains the backend source code for the assignment, including the R
 The starter backend now exposes notebook-facing endpoints for:
 
 - dataset catalog discovery
+- analytics capabilities discovery
 - summary analytics
 - simple trend series for charts
 - platform comparison views
 - ingestion job registration placeholders
 
-These responses currently use mock/sample data so frontend notebook work can begin before ElasticSearch integration is ready.
+These responses currently use mock/sample data so frontend notebook work can begin before ElasticSearch integration is ready. The service layer now also includes placeholder ElasticSearch query-shape builders so later integration has a clearer seam.
+
+## Current Supported Platforms
+
+The analytics endpoints currently validate `platform` against:
+
+- `reddit`
+- `mastodon`
+- `bluesky`
+- `gdelt`
+
+This list matches the main data sources named in the assignment. It is a current contract choice, not a permanent hard limit, and can be updated later when the team finalises the real data pipeline.
 
 ## Recommended Next Step
 
@@ -45,3 +57,13 @@ Develop and validate the backend locally first:
 4. deploy the same service to the cloud / Kubernetes environment
 
 This matches the assignment workflow well: local development for speed, cloud deployment for final integration and demonstration.
+
+## Current Validation and Quality Checks
+
+The backend currently includes:
+
+- response schemas for notebook-facing JSON
+- parameter validation for analytics filters
+- clear error responses for unsupported metrics
+- payload validation for ingestion job creation
+- automated tests for health, datasets, analytics, and ingestion endpoints

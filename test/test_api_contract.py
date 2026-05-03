@@ -15,6 +15,16 @@ def test_datasets_endpoint_returns_catalog() -> None:
     assert body["items"][0]["id"] == "reddit-australia"
 
 
+def test_capabilities_endpoint_returns_supported_options() -> None:
+    response = client.get("/api/v1/analytics/capabilities")
+    body = response.json()
+
+    assert response.status_code == 200
+    assert "reddit" in body["supported_platforms"]
+    assert "post_count" in body["supported_metrics"]
+    assert body["default_lookback_days"] == 7
+
+
 def test_summary_endpoint_supports_query_filters() -> None:
     response = client.get(
         "/api/v1/analytics/summary",
@@ -29,6 +39,35 @@ def test_summary_endpoint_supports_query_filters() -> None:
     assert body["metrics"][0]["name"] == "post_count"
 
 
+def test_summary_endpoint_rejects_out_of_range_days() -> None:
+    response = client.get("/api/v1/analytics/summary", params={"days": 0})
+
+    assert response.status_code == 422
+
+
+def test_trend_endpoint_rejects_unknown_metric() -> None:
+    response = client.get("/api/v1/analytics/trends/unknown_metric")
+    body = response.json()
+
+    assert response.status_code == 400
+    assert "Unsupported metric" in body["detail"]
+
+
+def test_trend_endpoint_rejects_invalid_platform() -> None:
+    response = client.get(
+        "/api/v1/analytics/trends/post_count",
+        params={"platform": "twitter"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_platform_comparison_endpoint_rejects_short_topic() -> None:
+    response = client.get("/api/v1/analytics/platform-comparison", params={"topic": "a"})
+
+    assert response.status_code == 422
+
+
 def test_ingestion_job_endpoint_accepts_payload() -> None:
     response = client.post(
         "/api/v1/ingestion/jobs",
@@ -39,4 +78,22 @@ def test_ingestion_job_endpoint_accepts_payload() -> None:
     assert response.status_code == 200
     assert body["status"] == "accepted_placeholder"
     assert body["job_id"] == "reddit-stream-placeholder"
+
+
+def test_ingestion_job_endpoint_rejects_invalid_mode() -> None:
+    response = client.post(
+        "/api/v1/ingestion/jobs",
+        json={"source": "reddit", "topic": "election", "mode": "manual"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_ingestion_job_endpoint_rejects_blank_source() -> None:
+    response = client.post(
+        "/api/v1/ingestion/jobs",
+        json={"source": "   ", "topic": "election", "mode": "stream"},
+    )
+
+    assert response.status_code == 422
 
