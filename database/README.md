@@ -83,6 +83,27 @@ This script creates the ElasticSearch index using the mapping file.
 
 This script inserts sample social media post data from `data/sample_posts.json` into the ElasticSearch index.
 
+## Configuration
+
+The scripts do not store ElasticSearch credentials directly in the code.
+
+Before running the scripts, set the following environment variables:
+
+~~~bash
+export ES_URL="https://127.0.0.1:9200"
+export ES_USER="your_elasticsearch_username"
+export ES_PASSWORD="your_elasticsearch_password"
+export ES_INDEX_NAME="australia_food_drink_posts"
+~~~
+
+For local testing through `kubectl port-forward`, `ES_URL` can usually stay as:
+
+~~~bash
+https://127.0.0.1:9200
+~~~
+
+Do not commit real passwords, tokens, or credentials into the repository.
+
 ## Tested workflow
 
 The current ElasticSearch workflow has been tested through Kubernetes port-forwarding:
@@ -91,7 +112,7 @@ The current ElasticSearch workflow has been tested through Kubernetes port-forwa
 kubectl port-forward service/elasticsearch-es-http -n elastic 9200:9200
 ~~~
 
-Then the scripts were tested locally with:
+Then, after setting the required environment variables, the scripts can be run with:
 
 ~~~bash
 python database/scripts/create_index.py
