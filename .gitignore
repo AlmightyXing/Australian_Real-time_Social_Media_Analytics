@@ -62,3 +62,6 @@ id_rsa*
 # Kubernetes Config
 .kube/
 config
+
+# Others
+staff_files
