@@ -50,9 +50,9 @@ data/*
 # All Shell Script
 
 # Binary Tools
-kubectl
-helm
-fission
+/kubectl
+/helm
+/fission
 get_helm.sh
 
 # SSH Keys
