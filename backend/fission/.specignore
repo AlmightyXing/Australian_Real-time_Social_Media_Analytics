@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local venv
+.venv/
+.venv_linux/
+venv/
+env/
+
+# Deploy Package
+*.zip
+
+# Others
+.DS_Store
+.git/
+.gitignore
+.vscode/

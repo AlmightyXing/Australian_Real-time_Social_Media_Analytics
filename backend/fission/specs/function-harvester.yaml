@@ -1,0 +1,57 @@
+include:
+- functions/harvesters/*
+kind: ArchiveUploadSpec
+name: functions-harvesters-emkI
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: harvester-988448ee-a60d-4e30-ba75-918951aa8b14
+spec:
+  deployment:
+    checksum: {}
+  environment:
+    name: python-env
+    namespace: ""
+  source:
+    checksum: {}
+    type: url
+    url: archive://functions-harvesters-emkI
+status:
+  buildstatus: pending
+  lastUpdateTimestamp: "2026-05-03T10:41:19Z"
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: harvester
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+    namespace: ""
+  functionTimeout: 60
+  idletimeout: 120
+  package:
+    functionName: harvesters.main
+    packageref:
+      name: harvester-988448ee-a60d-4e30-ba75-918951aa8b14
+      namespace: ""
+  envvars:
+    - name: MASTODON_ACCESS_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: mastodon-secrets
+          key: token
+  requestsPerPod: 1
+  resources: {}
