@@ -23,11 +23,15 @@
   - unsupported metrics currently return `400`
 - `GET /analytics/platform-comparison`
   - compare high-level metrics across platforms for a topic
+- `GET /analytics/top-terms`
+  - expose the most frequently mentioned food/drink terms
+- `GET /analytics/term-sentiment-ranking`
+  - rank food/drink terms by average sentiment
 - `POST /ingestion/jobs`
   - register or trigger an ingestion workflow
   - supported `mode`: `stream`, `batch`
 
-These endpoints currently return mock/sample data so the notebook can start integrating against stable JSON responses before ElasticSearch queries are implemented.
+These endpoints currently use local sample data and placeholder ElasticSearch query shapes so backend development already reflects the current food/drink analytics scenario before full ES integration is wired in.
 
 ## Notebook Expectations
 
@@ -41,7 +45,9 @@ The Jupyter Notebook should:
 
 1. Notebook requests `GET /analytics/summary` to show headline metrics
 2. Notebook may request `GET /analytics/capabilities` to discover supported metrics and platforms
-3. Notebook requests `GET /analytics/trends/{metric_name}` for charts
-4. Notebook requests `GET /analytics/platform-comparison` for side-by-side analysis
-5. Backend later swaps mock/sample responses for ElasticSearch-backed queries without changing the notebook contract
+3. Notebook requests `GET /analytics/top-terms` to build food/drink ranking tables
+4. Notebook requests `GET /analytics/term-sentiment-ranking` for sentiment-based comparison
+5. Notebook requests `GET /analytics/trends/{metric_name}` for charts
+6. Notebook requests `GET /analytics/platform-comparison` for side-by-side analysis
+7. Backend later swaps local sample-data logic for ElasticSearch-backed queries without changing the notebook contract
 

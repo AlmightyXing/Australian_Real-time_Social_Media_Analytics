@@ -30,11 +30,13 @@ The starter backend now exposes notebook-facing endpoints for:
 - dataset catalog discovery
 - analytics capabilities discovery
 - summary analytics
+- top terms ranking
+- term sentiment ranking
 - simple trend series for charts
 - platform comparison views
 - ingestion job registration placeholders
 
-These responses currently use mock/sample data so frontend notebook work can begin before ElasticSearch integration is ready. The service layer now also includes placeholder ElasticSearch query-shape builders so later integration has a clearer seam.
+These responses currently use local sample data aligned with the current food/drink scenario, so frontend notebook work can begin before ElasticSearch integration is ready. The service layer also includes placeholder ElasticSearch query-shape builders so later integration has a clearer seam.
 
 ## Current Supported Platforms
 

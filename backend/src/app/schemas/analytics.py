@@ -50,3 +50,26 @@ class AnalyticsCapabilitiesResponse(BaseModel):
     supported_metrics: list[str]
     default_lookback_days: int
 
+
+class TermFrequencyEntry(BaseModel):
+    term: str
+    mentions: int
+
+
+class TopTermsResponse(BaseModel):
+    platform: str | None
+    limit: int
+    items: list[TermFrequencyEntry]
+
+
+class TermSentimentEntry(BaseModel):
+    term: str
+    average_sentiment: float
+    mentions: int
+
+
+class TermSentimentRankingResponse(BaseModel):
+    platform: str | None
+    limit: int
+    items: list[TermSentimentEntry]
+

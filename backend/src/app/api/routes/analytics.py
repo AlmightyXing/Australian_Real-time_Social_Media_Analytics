@@ -6,6 +6,8 @@ from app.schemas.analytics import (
     AnalyticsCapabilitiesResponse,
     PlatformComparisonResponse,
     SummaryResponse,
+    TermSentimentRankingResponse,
+    TopTermsResponse,
     TrendResponse,
 )
 from app.schemas.common import ErrorResponse
@@ -66,3 +68,19 @@ def compare_platforms(
     topic: Annotated[str, Query(min_length=2, max_length=100)] = "cost-of-living",
 ) -> PlatformComparisonResponse:
     return analytics_service.compare_platforms(topic=topic)
+
+
+@router.get("/top-terms", response_model=TopTermsResponse)
+def get_top_terms(
+    platform: PlatformName | None = None,
+    limit: Annotated[int, Query(ge=1, le=20)] = 10,
+) -> TopTermsResponse:
+    return analytics_service.get_top_terms(platform=platform, limit=limit)
+
+
+@router.get("/term-sentiment-ranking", response_model=TermSentimentRankingResponse)
+def get_term_sentiment_ranking(
+    platform: PlatformName | None = None,
+    limit: Annotated[int, Query(ge=1, le=20)] = 10,
+) -> TermSentimentRankingResponse:
+    return analytics_service.get_term_sentiment_ranking(platform=platform, limit=limit)

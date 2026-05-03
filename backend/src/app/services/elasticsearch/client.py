@@ -51,3 +51,19 @@ class ElasticSearchRepository:
             "group_by": "platform",
             "aggregations": ["post_count", "average_sentiment"],
         }
+
+    def top_terms_query_shape(self, *, platform: str | None = None, size: int = 10) -> dict:
+        return {
+            "index": self.index_name,
+            "filters": {"platform": platform},
+            "query_file": "database/queries/top_terms.json",
+            "size": size,
+        }
+
+    def term_sentiment_query_shape(self, *, platform: str | None = None, size: int = 10) -> dict:
+        return {
+            "index": self.index_name,
+            "filters": {"platform": platform},
+            "query_file": "database/queries/term_sentiment_ranking.json",
+            "size": size,
+        }

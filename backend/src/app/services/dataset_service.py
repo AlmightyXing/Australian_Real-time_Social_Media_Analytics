@@ -8,25 +8,25 @@ class DatasetService:
         return DatasetListResponse(
             items=[
                 DatasetItem(
-                    id="reddit-australia",
+                    id="australia-food-drink-posts",
                     platform="reddit",
-                    description="Australian subreddit posts and comments for scenario analysis.",
+                    description="Food and drink related social posts linked to Australia for analytics and sentiment comparison.",
                     update_mode="stream",
-                    example_topics=["election", "cost-of-living", "sport"],
+                    example_topics=["coffee", "bubble tea", "pizza"],
                 ),
                 DatasetItem(
-                    id="mastodon-australia",
+                    id="cross-platform-food-drink",
                     platform="mastodon",
-                    description="Posts from Australia-related Mastodon communities and servers.",
+                    description="Cross-platform social posts from Reddit, Mastodon, and BlueSky for food/drink term analytics.",
                     update_mode="stream",
-                    example_topics=["weather", "politics", "climate"],
+                    example_topics=["burger", "chips", "iced coffee"],
                 ),
                 DatasetItem(
-                    id="gdelt-australia",
+                    id="gdelt-lifestyle-reference",
                     platform="gdelt",
-                    description="Australia-linked news/event records for comparison with social platforms.",
+                    description="Reference news/event data that may later be joined with social discussion trends.",
                     update_mode="batch",
-                    example_topics=["trade", "energy", "international-conflict"],
+                    example_topics=["food trend", "consumer sentiment", "lifestyle"],
                 ),
             ]
         )

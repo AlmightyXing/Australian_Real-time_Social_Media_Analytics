@@ -106,6 +106,14 @@ The current notebook-facing backend prototype supports these platform values in 
 
 These align with the assignment's main social and news data sources. The list can be expanded later if the team agrees on additional sources or a refined data model.
 
+The current starter scenario is also beginning to align with the team's ElasticSearch work around food/drink mentions and sentiment analysis. The backend already exposes starter analytics endpoints for:
+
+- top mentioned terms
+- term sentiment ranking
+- summary metrics
+- time-series trends
+- cross-platform comparison
+
 ### 5. Open the Jupyter frontend
 
 ```bash
@@ -130,6 +138,7 @@ Current backend validation also includes:
 - supported platform / metric discovery through `GET /api/v1/analytics/capabilities`
 - ingestion payload validation
 - contract tests for notebook-facing API responses
+- local sample-data-backed analytics responses aligned with the current food/drink scenario
 
 ## Notes for the Final Submission
 
