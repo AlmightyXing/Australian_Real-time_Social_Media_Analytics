@@ -53,5 +53,15 @@ spec:
         secretKeyRef:
           name: mastodon-secrets
           key: token
+    - name: BSKY_HANDLE
+      valueFrom:
+        secretKeyRef:
+          name: bsky-secrets
+          key: handle
+    - name: BSKY_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: bsky-secrets
+          key: password
   requestsPerPod: 1
   resources: {}

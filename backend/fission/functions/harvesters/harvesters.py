@@ -15,7 +15,7 @@ from textblob import TextBlob
 from bs4 import BeautifulSoup
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
-INGEST_FUNCTION_PATH = "/ingest-data" # THIS SHOULD BE DEFINED AFTER RELATIVEP PATH IS LOCATED
+INGEST_FUNCTION_PATH = "https://router.fission.svc.cluster.local/ingest-data" # THIS SHOULD BE THE SAME AS THE URL IN YAML FILE
 
 FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
@@ -70,7 +70,8 @@ class DataHarvester:
         self.mastodon_instance = os.getenv("MASTODON_INSTANCE", "https://aus.social")
 
         # ========== BlueSky ==========
-
+        self.bsky_handle = os.getenv("BSKY_HANDLE")
+        self.bsky_password = os.getenv("BSKY_PASSWORD")
         # ========== GDELT ==========
 
         # ========== BoM Weather ==========
@@ -82,6 +83,7 @@ class DataHarvester:
 
 
     def fetch_mastodon(self):
+        print(f"[Mastodon] Fetching Data...")
         headers = {"Authorization": f"Bearer {self.mastodon_token}"}
         # Implementation for fetching Mastodon data would go here
         params = {
@@ -90,6 +92,7 @@ class DataHarvester:
             "only_media": False
         }
 
+        results = []
         try:
             response = requests.get(
                 f"{self.mastodon_instance}/api/v1/timelines/public",
@@ -100,7 +103,6 @@ class DataHarvester:
             response.raise_for_status()
             posts = response.json()
 
-            results = []
             for post in posts:
                 # 1. Clean the post into pure text
                 soup = BeautifulSoup(post['content'], 'html.parser')
@@ -121,18 +123,104 @@ class DataHarvester:
                     }
                 )
                 results.append(standardized_entry)
-            return results
         except requests.RequestException as e:
             print(f"Error fetching Mastodon data: {e}")
-            return []
+
+        return results
         
     def fetch_bluesky(self):
-        # Implementation for fetching BlueSky data would go here
-        pass
+        # Get handle from BlueSky
+        print(f"[BlueSky] Authenticating for {self.bsky_handle}...")
+        bs_quires = ["Melbouren food", "Australia cost of living"]
+        url = "https://bsky.social/xrpc/com.atproto.server.creatSession"
+        try:
+            resp = requests.post(
+                url,
+                json={"identifier": self.bsky_handle, "password": self.bsky_password},
+                timeout=10
+            )
+            resp.raise_for_status()
+            token = resp.json().get("accessJwt")
+        except Exception as e:
+            print(f"[Error] Bluesky Auth failed: {e}")
+            return None
+        
+        # Start Fetching
+        print(f"[BlueSky] Authorization successful, now start fetching...")
+        headers = {"Authorization": f"Bearer {token}"}
+        search_url = "https://bsky.social/xrpc/app.bsky.feed.searchPosts"
+
+        results = []
+        for q in bs_quires:
+            try:
+                params = {"q":q, "limit": 20}
+                res = requests.get(search_url, headers=headers, params=params, timeout=10)
+                res.raise_for_status()
+                posts = res.json().get("posts", []) 
+
+                for post in posts:
+                    # 1. Clean the post into pure text
+                    record = post.get("record", {})
+                    clean_text = record.get('text', '')
+
+                    standardized_entry = self.standerdizer.format_standerdization(
+                    platform = 'BlueSky',
+                    source = 'bsky.socail',
+                    post_id = post.get('cid'),
+                    text = clean_text,
+                    created_at = post['created_at'],
+                    location_hint = 'Australia',
+                    url = f"https://bsky.app/profile/{post['author']['handle']}/post/{post['uri'].split('/')[-1]}",
+                    extra_counts={
+                        "likes": post.get('favourites_count', 0),
+                        "replies": post.get('replies_count', 0)
+                        }
+                    )
+                    results.append(standardized_entry)
+            except Exception as e:
+                print(f"Error searching BlueSky for {q}: {e}")
+        
+        return results
+
 
     def fetch_gdelt(self):
-        # Implementation for fetching GDELT data would go here
-        pass
+        print(f"[GDELT] Fetching Data...")
+        queries = ["Australia food"]
+        url = "https://api.gdeltproject.org/api/v2/doc/doc"
+        params = {
+            "query": f"{queries} sourcecontry:Australia",
+            "mode": "artlist",
+            "format": "json",
+            "maxrecord": 20
+        }
+        
+        results = []
+        try:
+            res = requests.get(url, params=params, timeout=10)
+            res.raise_for_status()
+            articles = res.json().get("articles", [])
+
+            for art in articles:
+                clean_text = art.get('title', '')
+
+                standardized_entry = self.standerdizer.format_standerdization(
+                    platform = 'GDELT',
+                    source = 'gdeltproject.org',
+                    post_id = art.get('url'),
+                    text = clean_text,
+                    created_at = art.get('seendate'),
+                    location_hint = 'Australia',
+                    url = art.get('url'),
+                    extra_counts={
+                        "likes": 0,
+                        "replies": 0
+                    }
+                )
+                results.append(standardized_entry)
+        except Exception as e:
+            print(f"Error fetching GDELT data: {e}")
+        
+        return results
 
     def fetch_bom_weather(self):
         weather = []
@@ -194,9 +282,26 @@ def main():
         print(f"[Error]: Mastodon harvesting: {e}")
 
     # ========== BlueSky ==========
+    try:
+        print("[Harvester] Start Fetching data from BlueSky...")
+        bs_posts = harvester.fetch_bluesky()
+
+        for post in bs_posts:
+            requests.posts(INGEST_FUNCTION_PATH, json=post, timeout=5)
+        report.append(f"[BlueSky]: Fetched {len(bs_posts)} posts")
+    except Exception as e:
+        print(f"[Error]: BlueSky harvesting: {e}")
 
     # ========== GDELT ==========
+    try:
+        print("[Harvester] Start Fetching data from GDELT...")
+        gd_posts = harvester.fetch_gdelt()
 
+        for post in gd_posts:
+            requests.posts(INGEST_FUNCTION_PATH, json=post, timeout=5)
+        report.append(f"[GDELT]: Fetched {len(gd_posts)} posts")
+    except Exception as e:
+        print(f"[Error]: GDELT harvesting: {e}")
     # ========== BoM Weather ==========
     try:
         print("[Harvester] Start Fetching data from BoM Weather...")
@@ -214,7 +319,8 @@ def main():
     except Exception as e:
         print(f"[Error]: BoM Weather harvesting: {e}")
 
-    return "\n".join(report)
+    print(f"Job Finished Summary: {', '.join(report)}")
+    return "\n".join(report), 200
 
 if __name__ == "__main__":
     main()
