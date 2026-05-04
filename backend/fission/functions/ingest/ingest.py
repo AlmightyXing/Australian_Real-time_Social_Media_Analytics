@@ -4,14 +4,27 @@ import datetime
 import os
 import json
 
-ES_URL = "http://elasticsearch-es-http.elastic.svc.cluster.local:9200"
-ES_PASSWORD = os.getenv("ES_PASSWORD")
-es = Elasticsearch([ES_URL], 
-                   basic_auth=("elastic", ES_PASSWORD), 
-                   verify_certs=False)
-
+ES_URL = "https://elasticsearch-es-http.elastic.svc.cluster.local:9200"
 
 def main():
+    print("---[DEBUG] Ingest Function Trigger---")
+    try:
+        ES_PATH = "/secrets/default/es-secrets/password"
+        if os.path.exists(ES_PATH):
+            with open(ES_PATH, 'r') as f:
+                ES_PASSWORD = f.read().strip()
+        else:
+            return "Password Doesn't Exist", 500
+        
+        es = Elasticsearch(
+                [ES_URL], 
+                basic_auth=("elastic", ES_PASSWORD), 
+                verify_certs=False,
+                request_timeout=5
+            )
+    except Exception as e:
+        return f"Authentication failed: {str(e)}", 500
+    
     try:
         # Get JSON data
         post_data = request.get_json()
@@ -33,3 +46,5 @@ def main():
         # Print error info
         print(f"[Ingest Error] Fail to ingest data: {str(e)}")
         return f"Internal Server Error: {str(e)}", 500
+    
+    # This is used for updating code information

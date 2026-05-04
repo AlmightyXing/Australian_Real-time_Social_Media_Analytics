@@ -16,10 +16,17 @@ from textblob import TextBlob
 from bs4 import BeautifulSoup
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
-INGEST_FUNCTION_PATH = "https://router.fission.svc.cluster.local/ingest-data" # THIS SHOULD BE THE SAME AS THE URL IN YAML FILE
+INGEST_FUNCTION_PATH = "http://router.fission.svc.cluster.local/ingest-data" # THIS SHOULD BE THE SAME AS THE URL IN YAML FILE
 
 FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
+
+def read_secret(name, key):
+    path = f"/secrets/default/{name}/{key}"
+    if os.path.exists(path):
+        with open(path, 'r') as f:
+            return f.read().strip()
+    return None
 
 class DataStanderdizer:
     def __init__(self):
@@ -73,13 +80,17 @@ class DataHarvester:
 
         # ========== Mastodon ==========
         # Get token from env
-        self.mastodon_token = os.getenv("MASTODON_ACCESS_TOKEN")
+        self.mastodon_token = read_secret("mastodon-secrets", "token")
+        if not self.mastodon_token:
+            print("[Warning] Mastodon's Token doesn't exist.")
         # Select local instance
         self.mastodon_instance = os.getenv("MASTODON_INSTANCE", "https://aus.social")
 
         # ========== BlueSky ==========
-        self.bsky_handle = os.getenv("BSKY_HANDLE")
-        self.bsky_password = os.getenv("BSKY_PASSWORD")
+        self.bsky_handle = read_secret("bsky-secrets", "handle")
+        self.bsky_password = read_secret("bsky-secrets", "password")
+        if not self.bsky_handle or not self.bsky_password:
+            print("[Warning] BlueSky's Handle doesn't exist.")
         # ========== GDELT ==========
 
         # ========== BoM Weather ==========
@@ -152,7 +163,7 @@ class DataHarvester:
             token = resp.json().get("accessJwt")
         except Exception as e:
             print(f"[Error] Bluesky Auth failed: {e}")
-            return None
+            return []
         
         # Start Fetching
         print(f"[BlueSky] Authorization successful, now start fetching...")
@@ -198,7 +209,7 @@ class DataHarvester:
         queries = ["Australia"]
         url = "https://api.gdeltproject.org/api/v2/doc/doc"
         params = {
-            "query": f"{queries} sourcecontry:Australia",
+            "query": f"Australia food",
             "mode": "artlist",
             "format": "json",
             "maxrecord": 20

@@ -1,32 +1,30 @@
 include:
 - functions/harvesters/*
 kind: ArchiveUploadSpec
-name: functions-harvesters-emkI
+name: harvesters-v2-src
 
 ---
 apiVersion: fission.io/v1
 kind: Package
 metadata:
-  name: harvester-988448ee-a60d-4e30-ba75-918951aa8b14
+  name: harvesters-v2-pkg
 spec:
   deployment:
     checksum: {}
   environment:
     name: python-env
-    namespace: ""
   source:
     checksum: {}
     type: url
-    url: archive://functions-harvesters-emkI
+    url: archive://harvesters-v2-src
 status:
   buildstatus: pending
-  lastUpdateTimestamp: "2026-05-03T10:41:19Z"
 
 ---
 apiVersion: fission.io/v1
 kind: Function
 metadata:
-  name: harvester
+  name: harvesters-v2
 spec:
   InvokeStrategy:
     ExecutionStrategy:
@@ -39,29 +37,16 @@ spec:
   concurrency: 500
   environment:
     name: python-env
-    namespace: ""
   functionTimeout: 60
   idletimeout: 120
   package:
     functionName: harvesters.main
     packageref:
-      name: harvester-988448ee-a60d-4e30-ba75-918951aa8b14
+      name: harvesters-v2-pkg
       namespace: ""
-  envvars:
-    - name: MASTODON_ACCESS_TOKEN
-      valueFrom:
-        secretKeyRef:
-          name: mastodon-secrets
-          key: token
-    - name: BSKY_HANDLE
-      valueFrom:
-        secretKeyRef:
-          name: bsky-secrets
-          key: handle
-    - name: BSKY_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: bsky-secrets
-          key: password
+  secrets:
+    - name: mastodon-secrets
+    - name: bsky-secrets
+    - name: bsky-secrets
   requestsPerPod: 1
   resources: {}
