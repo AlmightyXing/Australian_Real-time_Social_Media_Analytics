@@ -47,5 +47,11 @@ spec:
     packageref:
       name: ingest-d377b64e-ba7d-441a-8cbe-482ac12dc154
       namespace: ""
+  envvars:
+    - name: ES_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: es-secrets
+          key: password
   requestsPerPod: 1
   resources: {}
