@@ -1,10 +1,15 @@
 from flask import request
 from elasticsearch import Elasticsearch
 import datetime
+import os
 import json
 
 ES_URL = "http://elasticsearch-es-http.elastic.svc.cluster.local:9200"
-es = Elasticsearch([ES_URL])
+ES_PASSWORD = os.getenv("ES_PASSWORD")
+es = Elasticsearch([ES_URL], 
+                   basic_auth=("elastic", ES_PASSWORD), 
+                   verify_certs=False)
+
 
 def main():
     try:

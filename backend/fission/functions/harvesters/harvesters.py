@@ -9,6 +9,7 @@ Student5:Name - ID
 
 import requests
 import json
+import nltk
 import os
 from datetime import datetime
 from textblob import TextBlob
@@ -21,6 +22,13 @@ FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
 
 class DataStanderdizer:
+    def __init__(self):
+        try:
+            nltk.data.find('tokenizers/punkt')
+        except LookupError:
+            nltk.download('punkt')
+            nltk.download('brown')
+
     @staticmethod
     def analyze_sentiment(text):
         analysis = TextBlob(text)
@@ -255,7 +263,7 @@ class DataHarvester:
                 weather.append(standerdized_weather)
                 print(f"Successfully fetched weather data for {city}")
                 
-            except requests.RequestException as e:
+            except Exception as e:
                 print(f"Error fetching weather data for {city}: {e}")
 
         return weather
