@@ -132,7 +132,8 @@ class DataHarvester:
                 )
                 results.append(standardized_entry)
         except requests.RequestException as e:
-            print(f"Error fetching Mastodon data: {e}")
+            err_msg = f"Error fetching Mastodon data: {e}"
+            print(err_msg)
 
         return results
         
@@ -186,14 +187,15 @@ class DataHarvester:
                     )
                     results.append(standardized_entry)
             except Exception as e:
-                print(f"Error searching BlueSky for {q}: {e}")
+                err_msg = f"Error searching BlueSky for {q}: {e}"
+                print(err_msg)
         
         return results
 
 
     def fetch_gdelt(self):
         print(f"[GDELT] Fetching Data...")
-        queries = ["Australia food"]
+        queries = ["Australia"]
         url = "https://api.gdeltproject.org/api/v2/doc/doc"
         params = {
             "query": f"{queries} sourcecontry:Australia",
@@ -226,7 +228,8 @@ class DataHarvester:
                 )
                 results.append(standardized_entry)
         except Exception as e:
-            print(f"Error fetching GDELT data: {e}")
+            err_msg = f"Error fetching GDELT data: {e}"
+            print(err_msg)
         
         return results
 
@@ -264,7 +267,8 @@ class DataHarvester:
                 print(f"Successfully fetched weather data for {city}")
                 
             except Exception as e:
-                print(f"Error fetching weather data for {city}: {e}")
+                err_msg = f"Error fetching weather data for {city}: {e}"
+                print(err_msg)
 
         return weather
     
@@ -287,7 +291,9 @@ def main():
         report.append(f"[Mastodon]: Fetched {len(mastodon_posts)} posts")
     
     except Exception as e:
-        print(f"[Error]: Mastodon harvesting: {e}")
+        mstd_err = f"[Error]: Mastodon harvesting: {e}"
+        print(mstd_err)
+        report.append(mstd_err)
 
     # ========== BlueSky ==========
     try:
@@ -295,10 +301,12 @@ def main():
         bs_posts = harvester.fetch_bluesky()
 
         for post in bs_posts:
-            requests.posts(INGEST_FUNCTION_PATH, json=post, timeout=5)
+            requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
         report.append(f"[BlueSky]: Fetched {len(bs_posts)} posts")
     except Exception as e:
-        print(f"[Error]: BlueSky harvesting: {e}")
+        bs_err = f"[Error]: BlueSky harvesting: {e}"
+        print(bs_err)
+        report.append(bs_err)
 
     # ========== GDELT ==========
     try:
@@ -306,10 +314,12 @@ def main():
         gd_posts = harvester.fetch_gdelt()
 
         for post in gd_posts:
-            requests.posts(INGEST_FUNCTION_PATH, json=post, timeout=5)
+            requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
         report.append(f"[GDELT]: Fetched {len(gd_posts)} posts")
     except Exception as e:
-        print(f"[Error]: GDELT harvesting: {e}")
+        gd_err = f"[Error]: GDELT harvesting: {e}"
+        print(gd_err)
+        report.append(gd_err)
     # ========== BoM Weather ==========
     try:
         print("[Harvester] Start Fetching data from BoM Weather...")
@@ -325,7 +335,9 @@ def main():
         report.append(f"[BoM Weather]: Fetched weather data for {len(weather_posts)} cities")
     
     except Exception as e:
-        print(f"[Error]: BoM Weather harvesting: {e}")
+        bom_err = f"[Error]: BoM Weather harvesting: {e}"
+        print(bom_err)
+        report.append(bom_err)
 
     print(f"Job Finished Summary: {', '.join(report)}")
     return "\n".join(report), 200
