@@ -37,7 +37,7 @@ spec:
   concurrency: 500
   environment:
     name: python-env
-  functionTimeout: 60
+  functionTimeout: 120
   idletimeout: 120
   package:
     functionName: harvesters.main

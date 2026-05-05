@@ -35,7 +35,7 @@ spec:
       SpecializationTimeout: 120
       TargetCPUPercent: 0
     StrategyType: execution
-  concurrency: 450
+  concurrency: 500
   environment:
     name: python-env
     namespace: ""

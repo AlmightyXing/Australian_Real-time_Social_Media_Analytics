@@ -17,6 +17,7 @@ from bs4 import BeautifulSoup
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
 INGEST_FUNCTION_PATH = "http://router.fission.svc.cluster.local/ingest-data" # THIS SHOULD BE THE SAME AS THE URL IN YAML FILE
+TARGET_TAGS = ['AussieFood', 'MelbourneEats', 'SydneyFood', 'AustralianProduce', 'AussieBBQ']
 
 FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
@@ -50,8 +51,8 @@ class DataStanderdizer:
         return food_found, drink_found
     
     def format_standerdization(self, platform, source, post_id, text, created_at, location_hint, url="", extra_counts={}):
-        sentiment_scr, sentiment_lab = self.analyze_sentiment(text)
-        food_terms, drink_terms = self.extract_keywords(text)
+        sentiment_scr, sentiment_lab = self.analyze_sentiment(text) if platform != "BoM Weather" else (0.0, 'neutral')
+        food_terms, drink_terms = self.extract_keywords(text) 
 
         return {
             "platform": platform,
@@ -96,7 +97,7 @@ class DataHarvester:
         # ========== BoM Weather ==========
         self.bom_stations = {
             "Melbourne": "http://reg.bom.gov.au/fwo/IDV60901/IDV60901.95936.json",
-            "Sydney": "http://reg.bom.gov.au/fwo/IDV60901/IDV60901.94768.json",
+            "Sydney": "http://reg.bom.gov.au/fwo/IDN60901/IDN60901.94768.json",
             "Brisbane": "http://reg.bom.gov.au/fwo/IDQ60901/IDQ60901.94576.json"
         }
 
@@ -107,20 +108,22 @@ class DataHarvester:
         # Implementation for fetching Mastodon data would go here
         params = {
             "local": True,
-            "limit": 20,
+            "any[]": TARGET_TAGS,
+            "limit": 40,
             "only_media": False
         }
 
         results = []
         try:
             response = requests.get(
-                f"{self.mastodon_instance}/api/v1/timelines/public",
+                f"{self.mastodon_instance}/api/v1/timelines/tag/food",
                 headers=headers,
                 params=params,
                 timeout=10
             )
             response.raise_for_status()
             posts = response.json()
+            print(f"[DEBUG] Mastodon Raws: -> {json.dumps(posts[0])}")
 
             for post in posts:
                 # 1. Clean the post into pure text
@@ -151,8 +154,8 @@ class DataHarvester:
     def fetch_bluesky(self):
         # Get handle from BlueSky
         print(f"[BlueSky] Authenticating for {self.bsky_handle}...")
-        bs_quires = ["Melbouren food", "Australia cost of living"]
-        url = "https://bsky.social/xrpc/com.atproto.server.creatSession"
+        bs_quires = ["Melbourne food", "Australia cost of living"]
+        url = "https://bsky.social/xrpc/com.atproto.server.createSession"
         try:
             resp = requests.post(
                 url,
@@ -185,10 +188,10 @@ class DataHarvester:
 
                     standardized_entry = self.standerdizer.format_standerdization(
                     platform = 'BlueSky',
-                    source = 'bsky.socail',
-                    post_id = post.get('cid'),
+                    source = 'bsky.social',
+                    post_id = post.get('cid', 'unknown'),
                     text = clean_text,
-                    created_at = post['created_at'],
+                    created_at = record.get('createdAt', datetime.now().isoformat()),
                     location_hint = 'Australia',
                     url = f"https://bsky.app/profile/{post['author']['handle']}/post/{post['uri'].split('/')[-1]}",
                     extra_counts={
@@ -198,7 +201,7 @@ class DataHarvester:
                     )
                     results.append(standardized_entry)
             except Exception as e:
-                err_msg = f"Error searching BlueSky for {q}: {e}"
+                err_msg = f"Error searching BlueSky for \"{q}\": {e}"
                 print(err_msg)
         
         return results
@@ -206,33 +209,35 @@ class DataHarvester:
 
     def fetch_gdelt(self):
         print(f"[GDELT] Fetching Data...")
-        queries = ["Australia"]
         url = "https://api.gdeltproject.org/api/v2/doc/doc"
         params = {
-            "query": f"Australia food",
+            "query": "food Australia",
             "mode": "artlist",
             "format": "json",
-            "maxrecord": 20
+            "maxrecords": 10
         }
         
         results = []
         try:
-            res = requests.get(url, params=params, timeout=10)
+            res = requests.get(url, params=params, timeout=60)
             res.raise_for_status()
             articles = res.json().get("articles", [])
+            # print(f"[DEBUG] GDELT Raws: -> {json.dumps(articles[0], intent=2)}")
 
             for art in articles:
+                if art.get('language') != 'English' or art.get('sourcecountry') != 'Australia':
+                    continue
                 clean_text = art.get('title', '')
 
                 standardized_entry = self.standerdizer.format_standerdization(
                     platform = 'GDELT',
                     source = 'gdeltproject.org',
-                    post_id = art.get('url'),
+                    post_id = art.get('url', 'unknown'),
                     text = clean_text,
-                    created_at = art.get('seendate'),
+                    created_at = art.get('seendate', datetime.now().isoformat()),
                     location_hint = 'Australia',
-                    url = art.get('url'),
-                    extra_counts={
+                    url = art.get('url', ''),
+                    extra_counts = {
                         "likes": 0,
                         "replies": 0
                     }
@@ -263,12 +268,7 @@ class DataHarvester:
                     text = f"Current weather in{city}: {latest_obs['air_temp']}°C, {latest_obs['weather']}",
                     created_at = latest_obs['aest_stats_td'] if 'aest_stats_td' in latest_obs else datetime.now().isoformat(),
                     location_hint = city,
-                    food_terms = [],
-                    drink_terms = [],
-                    all_terms = [],
-                    sentiment_score = 0.0,
-                    sentiment_label = 'neutral',
-                    extra_data = {
+                    extra_counts = {
                         "temp": latest_obs.get('air_temp'),
                         "humidity": latest_obs.get('rel_hum'),
                         "rain_trace": latest_obs.get('rain_trace')

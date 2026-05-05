@@ -32,9 +32,13 @@ def main():
             return "Error: No JSON data received", 400
         # Set timestamp
         post_data['ingested_at'] = datetime.datetime.now().isoformat()
+        post_id = post_data.get('post_id')
 
         # Save in ES
-        ses = es.index(index="social_food_posts", document=post_data)
+        if post_id:
+            ses = es.index(index="social_food_posts", id=post_id, document=post_data)
+        else:
+            ses = es.index(index="social_food_posts", document=post_data)
 
         return {
             "status": "success",
