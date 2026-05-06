@@ -209,6 +209,7 @@ class DataHarvester:
 
     def fetch_gdelt(self):
         print(f"[GDELT] Fetching Data...")
+        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'}
         url = "https://api.gdeltproject.org/api/v2/doc/doc"
         params = {
             "query": "food Australia",
@@ -219,7 +220,7 @@ class DataHarvester:
         
         results = []
         try:
-            res = requests.get(url, params=params, timeout=60)
+            res = requests.get(url, params=params, timeout=60, headers=headers)
             res.raise_for_status()
             articles = res.json().get("articles", [])
             # print(f"[DEBUG] GDELT Raws: -> {json.dumps(articles[0], intent=2)}")
