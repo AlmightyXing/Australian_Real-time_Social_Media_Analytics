@@ -7,10 +7,14 @@ Student4:Name - ID
 Student5:Name - ID
 """
 
+print(">>> [System] Harvester loading...")
 import requests
 import json
 import nltk
 import os
+import zipfile
+import csv
+import io
 from datetime import datetime
 from textblob import TextBlob
 from bs4 import BeautifulSoup
@@ -209,41 +213,46 @@ class DataHarvester:
 
     def fetch_gdelt(self):
         print(f"[GDELT] Fetching Data...")
-        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'}
-        url = "https://api.gdeltproject.org/api/v2/doc/doc"
-        params = {
-            "query": "food Australia",
-            "mode": "artlist",
-            "format": "json",
-            "maxrecords": 10
-        }
+        url = "http://data.gdeltproject.org/gdeltv2/masterfilelist.txt"
+        try:
+            gkg_list = requests.get(url)
+            gkg_list.raise_for_status()
+            lines = gkg_list.text.strip().split('\n')
+            latest_gkg_url = [l for l in lines if '.gkg.csv.zip' in l][-1].split()[-1]
+            print(f"[GDELT] Find Latest gkg Package: {latest_gkg_url}")
+        except Exception as e:
+            print(f"[Error] Fail to fetch gsg package: {e}")
+            return []
         
         results = []
         try:
-            res = requests.get(url, params=params, timeout=60, headers=headers)
+            res = requests.get(latest_gkg_url, timeout=60)
             res.raise_for_status()
-            articles = res.json().get("articles", [])
-            # print(f"[DEBUG] GDELT Raws: -> {json.dumps(articles[0], intent=2)}")
+            with zipfile.ZipFile(io.BytesIO(res.content)) as zip:
+                with zip.open(zip.namelist()[0]) as file:
+                    content = io.TextIOWrapper(file, encoding='utf-8')
+                    reader = csv.reader(content, delimiter='\t')
+                    
+                    for art in reader:
+                        TARGET_THEMES = "FOOD|COST_OF_LIVING|RESTAURANT"
+                        if '#AS#' in art[9] and any(theme in art[8] for theme in TARGET_THEMES):
+                            standardized_entry = self.standerdizer.format_standerdization(
+                                platform = 'GDELT',
+                                source = 'gdelt_gkg',
+                                post_id = str(art[4]),
+                                text = str(art[8]),
+                                created_at = str(art[1]),
+                                location_hint = 'Australia',
+                                url = latest_gkg_url,
+                                extra_counts = {
+                                    "likes": 0,
+                                    "replies": 0
+                                }
+                            )
+                            results.append(standardized_entry)
+                        if len(results) >= 10:
+                            break
 
-            for art in articles:
-                if art.get('language') != 'English' or art.get('sourcecountry') != 'Australia':
-                    continue
-                clean_text = art.get('title', '')
-
-                standardized_entry = self.standerdizer.format_standerdization(
-                    platform = 'GDELT',
-                    source = 'gdeltproject.org',
-                    post_id = art.get('url', 'unknown'),
-                    text = clean_text,
-                    created_at = art.get('seendate', datetime.now().isoformat()),
-                    location_hint = 'Australia',
-                    url = art.get('url', ''),
-                    extra_counts = {
-                        "likes": 0,
-                        "replies": 0
-                    }
-                )
-                results.append(standardized_entry)
         except Exception as e:
             err_msg = f"Error fetching GDELT data: {e}"
             print(err_msg)

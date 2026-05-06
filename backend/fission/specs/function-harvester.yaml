@@ -1,13 +1,13 @@
 include:
 - functions/harvesters/*
 kind: ArchiveUploadSpec
-name: harvesters-v2-src
+name: harvesters-v3-src
 
 ---
 apiVersion: fission.io/v1
 kind: Package
 metadata:
-  name: harvesters-v2-pkg
+  name: harvesters-v3-pkg
 spec:
   deployment:
     checksum: {}
@@ -16,7 +16,7 @@ spec:
   source:
     checksum: {}
     type: url
-    url: archive://harvesters-v2-src
+    url: archive://harvesters-v3-src
 status:
   buildstatus: pending
 
@@ -24,29 +24,35 @@ status:
 apiVersion: fission.io/v1
 kind: Function
 metadata:
-  name: harvesters-v2
+  name: harvesters-v3
 spec:
   InvokeStrategy:
     ExecutionStrategy:
       ExecutorType: poolmgr
       MaxScale: 0
       MinScale: 0
-      SpecializationTimeout: 120
+      SpecializationTimeout: 240
       TargetCPUPercent: 0
     StrategyType: execution
   concurrency: 500
   environment:
     name: python-env
-  functionTimeout: 120
+  functionTimeout: 300
   idletimeout: 120
   package:
     functionName: harvesters.main
     packageref:
-      name: harvesters-v2-pkg
+      name: harvesters-v3-pkg
       namespace: ""
   secrets:
     - name: mastodon-secrets
     - name: bsky-secrets
     - name: bsky-secrets
   requestsPerPod: 1
-  resources: {}
+  resources: 
+    limits:
+      cpu: "1000m"
+      memory: "1024Mi"
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
