@@ -7,24 +7,61 @@
   },
   "mappings": {
     "properties": {
-      "platform": { "type": "keyword" },
-      "source": { "type": "keyword" },
-      "post_id": { "type": "keyword" },
-      "text": { "type": "text" },
-      "created_at": { "type": "date" },
-      "location_hint": { "type": "keyword" },
-
-      "food_terms": { "type": "keyword" },
-      "drink_terms": { "type": "keyword" },
-      "all_terms": { "type": "keyword" },
-
-      "sentiment_score": { "type": "float" },
-      "sentiment_label": { "type": "keyword" },
-
-      "like_count": { "type": "integer" },
-      "reply_count": { "type": "integer" },
-
-      "url": { "type": "keyword", "index": false }
+      "platform": {
+        "type": "keyword"
+      },
+      "source": {
+        "type": "keyword"
+      },
+      "post_id": {
+        "type": "keyword"
+      },
+      "text": {
+        "type": "text"
+      },
+      "created_at": {
+        "type": "date"
+      },
+      "location_hint": {
+        "type": "keyword"
+      },
+      "food_terms": {
+        "type": "keyword"
+      },
+      "drink_terms": {
+        "type": "keyword"
+      },
+      "all_terms": {
+        "type": "keyword"
+      },
+      "sentiment_score": {
+        "type": "float"
+      },
+      "sentiment_label": {
+        "type": "keyword"
+      },
+      "like_count": {
+        "type": "integer"
+      },
+      "reply_count": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "keyword",
+        "index": false
+      },
+      "temperature": {
+        "type": "float"
+      },
+      "rainfall": {
+        "type": "float"
+      },
+      "temperature_bucket": {
+        "type": "keyword"
+      },
+      "rainfall_bucket": {
+        "type": "keyword"
+      }
     }
   }
 }

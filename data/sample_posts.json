@@ -7,13 +7,21 @@
     "created_at": "2026-05-01T10:00:00Z",
     "location_hint": "Melbourne",
     "food_terms": [],
-    "drink_terms": ["coffee"],
-    "all_terms": ["coffee"],
+    "drink_terms": [
+      "coffee"
+    ],
+    "all_terms": [
+      "coffee"
+    ],
     "sentiment_score": 0.85,
     "sentiment_label": "positive",
     "like_count": 128,
     "reply_count": 34,
-    "url": "https://example.com/reddit_001"
+    "url": "https://example.com/reddit_001",
+    "temperature": 18.5,
+    "rainfall": 0.0,
+    "temperature_bucket": "10-20",
+    "rainfall_bucket": "none"
   },
   {
     "platform": "reddit",
@@ -22,14 +30,24 @@
     "text": "The burger was okay but the chips were disappointing.",
     "created_at": "2026-05-01T11:30:00Z",
     "location_hint": "Sydney",
-    "food_terms": ["burger", "chips"],
+    "food_terms": [
+      "burger",
+      "chips"
+    ],
     "drink_terms": [],
-    "all_terms": ["burger", "chips"],
+    "all_terms": [
+      "burger",
+      "chips"
+    ],
     "sentiment_score": -0.25,
     "sentiment_label": "negative",
     "like_count": 42,
     "reply_count": 10,
-    "url": "https://example.com/reddit_002"
+    "url": "https://example.com/reddit_002",
+    "temperature": 23.0,
+    "rainfall": 1.2,
+    "temperature_bucket": "20-30",
+    "rainfall_bucket": "light"
   },
   {
     "platform": "bluesky",
@@ -39,13 +57,23 @@
     "created_at": "2026-05-02T09:15:00Z",
     "location_hint": "Australia",
     "food_terms": [],
-    "drink_terms": ["bubble tea", "iced coffee"],
-    "all_terms": ["bubble tea", "iced coffee"],
+    "drink_terms": [
+      "bubble tea",
+      "iced coffee"
+    ],
+    "all_terms": [
+      "bubble tea",
+      "iced coffee"
+    ],
     "sentiment_score": 0.55,
     "sentiment_label": "positive",
     "like_count": 77,
     "reply_count": 12,
-    "url": "https://example.com/bsky_001"
+    "url": "https://example.com/bsky_001",
+    "temperature": 25.0,
+    "rainfall": 0.0,
+    "temperature_bucket": "20-30",
+    "rainfall_bucket": "none"
   },
   {
     "platform": "mastodon",
@@ -54,14 +82,22 @@
     "text": "Pizza night with friends. Pretty good!",
     "created_at": "2026-05-02T18:45:00Z",
     "location_hint": "Australia",
-    "food_terms": ["pizza"],
+    "food_terms": [
+      "pizza"
+    ],
     "drink_terms": [],
-    "all_terms": ["pizza"],
-    "sentiment_score": 0.70,
+    "all_terms": [
+      "pizza"
+    ],
+    "sentiment_score": 0.7,
     "sentiment_label": "positive",
     "like_count": 23,
     "reply_count": 4,
-    "url": "https://example.com/mastodon_001"
+    "url": "https://example.com/mastodon_001",
+    "temperature": 25.0,
+    "rainfall": 0.0,
+    "temperature_bucket": "20-30",
+    "rainfall_bucket": "none"
   },
   {
     "platform": "reddit",
@@ -71,12 +107,22 @@
     "created_at": "2026-05-03T08:20:00Z",
     "location_hint": "Melbourne",
     "food_terms": [],
-    "drink_terms": ["coffee", "bubble tea"],
-    "all_terms": ["coffee", "bubble tea"],
-    "sentiment_score": 0.20,
+    "drink_terms": [
+      "coffee",
+      "bubble tea"
+    ],
+    "all_terms": [
+      "coffee",
+      "bubble tea"
+    ],
+    "sentiment_score": 0.2,
     "sentiment_label": "neutral",
     "like_count": 65,
     "reply_count": 18,
-    "url": "https://example.com/reddit_003"
+    "url": "https://example.com/reddit_003",
+    "temperature": 18.5,
+    "rainfall": 0.0,
+    "temperature_bucket": "10-20",
+    "rainfall_bucket": "none"
   }
 ]

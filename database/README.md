@@ -61,6 +61,10 @@ Main fields include:
 - `sentiment_label`
 - `like_count`
 - `reply_count`
+- `temperature`
+- `rainfall`
+- `temperature_bucket`
+- `rainfall_bucket`
 - `url`
 
 ### Queries
@@ -126,3 +130,63 @@ The sample data was successfully inserted and queried using the provided Elastic
 The current sample data is only for testing the ElasticSearch mapping, insertion script, and analytics queries.
 
 When the final cleaned social media dataset is ready, the same index structure and query logic can be reused or extended for the real dataset.
+
+## Weather-related fields
+
+To support the weather-aware food/drink analysis, each social media post may also include the following weather-related fields after matching the post with official weather data by `location_hint` and `created_at`.
+
+Required weather-related fields:
+
+- `temperature`: numeric temperature value, stored as `float`.
+- `rainfall`: numeric rainfall value, stored as `float`.
+- `temperature_bucket`: categorical temperature group, stored as `keyword`, for example `10-20`, `20-30`, `30+`.
+- `rainfall_bucket`: categorical rainfall group, stored as `keyword`, for example `none`, `light`, `moderate`, `heavy`.
+
+These fields are currently included in `data/sample_posts.json` as sample values only. The sample weather values are not real BOM observations. In the final pipeline, these fields should be populated from the selected official weather data source.
+
+## Additional weather-aware queries
+
+`database/queries/top_terms_by_temperature_bucket.json`
+
+This query groups social media posts by `temperature_bucket`, then returns the most frequently mentioned food/drink terms within each temperature group. It can support analysis such as whether cold drinks are discussed more often in warmer weather.
+
+`database/queries/top_terms_by_rainfall_bucket.json`
+
+This query groups social media posts by `rainfall_bucket`, then returns the most frequently mentioned food/drink terms within each rainfall group. It can support analysis such as whether comfort food or hot drinks are discussed more often during rainy conditions.
+
+## Data format reminder
+
+When cleaning or transforming raw data from different platforms, the final documents written into Elasticsearch should follow the structure shown in `data/sample_posts.json` and the field types defined in `database/mappings/social_food_posts_mapping.json`.
+
+For weather-aware analysis, the final cleaned documents should include:
+
+- `location_hint`
+- `created_at`
+- `all_terms`
+- `sentiment_score`
+- `temperature`
+- `rainfall`
+- `temperature_bucket`
+- `rainfall_bucket`
+
+If `location_hint` is only `Australia`, city-level and weather-aware analysis will be limited. For better results, `location_hint` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`.
+
+## Additional platform and location queries
+
+`database/queries/top_terms_by_platform.json`
+
+This query groups social media posts by `platform`, then returns the most frequently mentioned food/drink terms within each platform. It supports platform difference analysis, such as comparing Mastodon, BlueSky, GDELT or other platforms.
+
+`database/queries/sentiment_by_platform.json`
+
+This query groups social media posts by `platform`, then calculates the average sentiment score and sentiment label distribution for each platform. It can help identify which platform contains more positive or negative food/drink discussions.
+
+`database/queries/top_terms_by_location.json`
+
+This query groups social media posts by `location_hint`, then returns the most frequently mentioned food/drink terms within each location. It supports geographical preference analysis across Australian cities.
+
+`database/queries/sentiment_by_location.json`
+
+This query groups social media posts by `location_hint`, then calculates the average sentiment score and sentiment label distribution for each location. It can support analysis of whether food/drink preferences are more positive or negative in different cities.
+
+For city-level analysis, `location_hint` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`, instead of only `Australia`.
