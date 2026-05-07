@@ -1,0 +1,24 @@
+{
+  "size": 0,
+  "aggs": {
+    "by_rainfall_bucket": {
+      "terms": {
+        "field": "rainfall_bucket",
+        "size": 10
+      },
+      "aggs": {
+        "top_terms": {
+          "terms": {
+            "field": "all_terms",
+            "size": 10
+          }
+        },
+        "avg_sentiment": {
+          "avg": {
+            "field": "sentiment_score"
+          }
+        }
+      }
+    }
+  }
+}
