@@ -1,14 +1,14 @@
 include:
 - functions/ingest/*
 kind: ArchiveUploadSpec
-name: ingest-v3-src
+name: ingest-v4-src
 root: functions/ingest
 
 ---
 apiVersion: fission.io/v1
 kind: Package
 metadata:
-  name: ingest-v3-pkg
+  name: ingest-v4-pkg
 spec:
   deployment:
     checksum: {}
@@ -17,7 +17,7 @@ spec:
   source:
     checksum: {}
     type: url
-    url: "archive://ingest-v3-src"
+    url: "archive://ingest-v4-src"
 status:
   buildstatus: pending
 
@@ -25,7 +25,7 @@ status:
 apiVersion: fission.io/v1
 kind: Function
 metadata:
-  name: ingest-v3
+  name: ingest-v4
 spec:
   InvokeStrategy:
     ExecutionStrategy:
@@ -44,7 +44,7 @@ spec:
   package:
     functionName: ingest.main
     packageref:
-      name: ingest-v3-pkg
+      name: ingest-v4-pkg
   secrets:
     - name: es-secrets
   requestsPerPod: 1

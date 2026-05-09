@@ -7,7 +7,7 @@ Student4:Name - ID
 Student5:Name - ID
 """
 
-print(">>> [System] Harvester loading...")
+print(">>> [System] Media Harvester Loading...")
 import requests
 import json
 import nltk
@@ -15,16 +15,25 @@ import os
 import zipfile
 import csv
 import io
+import re
 from datetime import datetime
 from textblob import TextBlob
 from bs4 import BeautifulSoup
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
 INGEST_FUNCTION_PATH = "http://router.fission.svc.cluster.local/ingest-data" # THIS SHOULD BE THE SAME AS THE URL IN YAML FILE
-TARGET_TAGS = ['AussieFood', 'MelbourneEats', 'SydneyFood', 'AustralianProduce', 'AussieBBQ']
 
 FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
+CITIES = ['Melbourne', 'Sydney', 'Brisbane', 'Perth', 'Hobart']
+TARGET_TAGS = [
+    "Australia food", "Australia restaurant", "Australia eats", "Australia dining", "Australia BBQ", "Australia cost of living"
+    # "Melbourne food", "Melbourne restaurant", "Melbourne eats", "Melbourne dining", "Melbourne BBQ", "Melbourne cost of living",
+    # "Sydney food", "Sydney restaurant", "Sydney eats", "Sydney dining", "Sydney BBQ", "Sydney cost of living",
+    # "Brisbane food", "Brisbane restaurant", "Brisbane eats", "Brisbane dining", "Brisbane BBQ", "Brisbane cost of living",
+    # "Perth food", "Perth restaurant", "Perth eats", "Perth dining", "Perth BBQ", "Perth cost of living",
+    # "Hobart food", "Hobart restaurant", "Hobart eats", "Hobart dining", "Hobart BBQ", "Hobart cost of living",
+]
 
 def read_secret(name, key):
     path = f"/secrets/default/{name}/{key}"
@@ -35,27 +44,46 @@ def read_secret(name, key):
 
 class DataStanderdizer:
     def __init__(self):
+        keyword_dir = os.path.dirname(__file__)
+        json_path = os.path.join(keyword_dir, "keywords.json")
+        nltk_path = os.path.join(keyword_dir, "nltk_data")
+        # Loading local nltk data
+        nltk.data.path.append(nltk_path)
+
+        # Mapping keywords dictionary
         try:
-            nltk.data.find('tokenizers/punkt')
-        except LookupError:
-            nltk.download('punkt')
-            nltk.download('brown')
+            with open(json_path, 'r', encoding='utf-8') as file:
+                data = json.load(file)
+                self.food_list = data.get('food', [])
+                self.drink_list = data.get('drink', [])
+        except Exception as e:
+            print(f"[Error] Failed to load \'keywords.json\': {e}")
+            self.food_list, self.drink_list = FOOD_KEYWORD, DRINK_KEYWORD
+
+        if self.food_list:
+            self.food_pattern = re.compile(r'\b(' + '|'.join(map(re.escape, self.food_list)) + r')', re.IGNORECASE) 
+        if self.food_list:
+            self.drink_pattern = re.compile(r'\b(' + '|'.join(map(re.escape, self.drink_list)) + r')', re.IGNORECASE)
 
     @staticmethod
     def analyze_sentiment(text):
-        analysis = TextBlob(text)
-        score = analysis.sentiment.polarity
-        label = 'positive' if score > 0 else 'negative' if score < 0 else 'neutral'
-        return score, label
+        try:
+            analysis = TextBlob(text)
+            score = analysis.sentiment.polarity
+            label = 'positive' if score > 0 else 'negative' if score < 0 else 'neutral'
+            return score, label
+        except Exception as e:
+            print(f"[Error] Sentiment Analysis Failed: {e}")
+            return 0.0, 'neutral'
     
-    @staticmethod
-    def extract_keywords(text):
-        food_found = [word for word in FOOD_KEYWORD if word in text.lower()]
-        drink_found = [word for word in DRINK_KEYWORD if word in text.lower()]
+    def extract_keywords(self, text):
+        food_found = list(set(self.food_pattern.findall(text)))
+        drink_found = list(set(self.drink_pattern.findall(text)))
         return food_found, drink_found
     
-    def format_standerdization(self, platform, source, post_id, text, created_at, location_hint, url="", extra_counts={}):
-        sentiment_scr, sentiment_lab = self.analyze_sentiment(text) if platform != "BoM Weather" else (0.0, 'neutral')
+    def format_standerdization(self, platform, source, post_id, text, created_at, city, url="", extra_counts={}):
+        
+        sentiment_scr, sentiment_lab = self.analyze_sentiment(text)
         food_terms, drink_terms = self.extract_keywords(text) 
 
         return {
@@ -64,7 +92,7 @@ class DataStanderdizer:
             "post_id": str(post_id),
             "text": text,
             "created_at": created_at,
-            "location_hint": location_hint,
+            "city": city,
 
             "food_terms": food_terms,
             "drink_terms": drink_terms,
@@ -76,7 +104,7 @@ class DataStanderdizer:
             "like_count": extra_counts.get('likes', 0),
             "reply_count": extra_counts.get('replies', 0),
 
-            "url": url
+            "url": url,
         }
     
 class DataHarvester:
@@ -98,13 +126,6 @@ class DataHarvester:
             print("[Warning] BlueSky's Handle doesn't exist.")
         # ========== GDELT ==========
 
-        # ========== BoM Weather ==========
-        self.bom_stations = {
-            "Melbourne": "http://reg.bom.gov.au/fwo/IDV60901/IDV60901.95936.json",
-            "Sydney": "http://reg.bom.gov.au/fwo/IDN60901/IDN60901.94768.json",
-            "Brisbane": "http://reg.bom.gov.au/fwo/IDQ60901/IDQ60901.94576.json"
-        }
-
 
     def fetch_mastodon(self):
         print(f"[Mastodon] Fetching Data...")
@@ -113,7 +134,7 @@ class DataHarvester:
         params = {
             "local": True,
             "any[]": TARGET_TAGS,
-            "limit": 40,
+            "limit": 100,
             "only_media": False
         }
 
@@ -127,12 +148,18 @@ class DataHarvester:
             )
             response.raise_for_status()
             posts = response.json()
-            print(f"[DEBUG] Mastodon Raws: -> {json.dumps(posts[0])}")
+            # print(f"[DEBUG] Mastodon Raws: -> {json.dumps(posts[0])}")
+            
 
             for post in posts:
                 # 1. Clean the post into pure text
+                matched_city = "Australia"
                 soup = BeautifulSoup(post['content'], 'html.parser')
                 clean_text = soup.get_text()
+                for city in CITIES:
+                    if city.lower() in clean_text.lower():
+                        matched_city = city
+                        break
 
                 # 2. Standardize the output
                 standardized_entry = self.standerdizer.format_standerdization(
@@ -141,7 +168,7 @@ class DataHarvester:
                     post_id = post['id'],
                     text = clean_text,
                     created_at = post['created_at'],
-                    location_hint = 'Australia',
+                    city = matched_city,
                     url = post['url'],
                     extra_counts={
                         "likes": post.get('favourites_count', 0),
@@ -158,7 +185,6 @@ class DataHarvester:
     def fetch_bluesky(self):
         # Get handle from BlueSky
         print(f"[BlueSky] Authenticating for {self.bsky_handle}...")
-        bs_quires = ["Melbourne food", "Australia cost of living"]
         url = "https://bsky.social/xrpc/com.atproto.server.createSession"
         try:
             resp = requests.post(
@@ -178,7 +204,8 @@ class DataHarvester:
         search_url = "https://bsky.social/xrpc/app.bsky.feed.searchPosts"
 
         results = []
-        for q in bs_quires:
+
+        for q in TARGET_TAGS:
             try:
                 params = {"q":q, "limit": 20}
                 res = requests.get(search_url, headers=headers, params=params, timeout=10)
@@ -190,13 +217,21 @@ class DataHarvester:
                     record = post.get("record", {})
                     clean_text = record.get('text', '')
 
+                    # 2. Match cities and topics
+                    matched_city = "Australia"
+                    for city in CITIES:
+                        if city.lower() in clean_text.lower():
+                            matched_city = city
+                            break
+                    
+                    # 3. Standardize the output
                     standardized_entry = self.standerdizer.format_standerdization(
                     platform = 'BlueSky',
                     source = 'bsky.social',
                     post_id = post.get('cid', 'unknown'),
                     text = clean_text,
                     created_at = record.get('createdAt', datetime.now().isoformat()),
-                    location_hint = 'Australia',
+                    city = matched_city,
                     url = f"https://bsky.app/profile/{post['author']['handle']}/post/{post['uri'].split('/')[-1]}",
                     extra_counts={
                         "likes": post.get('favourites_count', 0),
@@ -205,7 +240,7 @@ class DataHarvester:
                     )
                     results.append(standardized_entry)
             except Exception as e:
-                err_msg = f"Error searching BlueSky for \"{q}\": {e}"
+                err_msg = f"Error searching BlueSky for {q}: {e}"
                 print(err_msg)
         
         return results
@@ -234,7 +269,15 @@ class DataHarvester:
                     reader = csv.reader(content, delimiter='\t')
                     
                     for art in reader:
-                        TARGET_THEMES = "FOOD|COST_OF_LIVING|RESTAURANT"
+                        if len(art) < 15:
+                            continue
+                        matched_city = "Australia"
+                        for city in CITIES:
+                            if city.upper() in art[9].upper() or city.upper() in art[8].upper():
+                                matched_city = city
+                                break
+                        
+                        TARGET_THEMES = ["FOOD", "COST_OF_LIVING", "RESTAURANT", "EAT", "DRINK", "GROCERY", "AGRICULTURE"]
                         if '#AS#' in art[9] and any(theme in art[8] for theme in TARGET_THEMES):
                             standardized_entry = self.standerdizer.format_standerdization(
                                 platform = 'GDELT',
@@ -242,7 +285,7 @@ class DataHarvester:
                                 post_id = str(art[4]),
                                 text = str(art[8]),
                                 created_at = str(art[1]),
-                                location_hint = 'Australia',
+                                city = matched_city,
                                 url = latest_gkg_url,
                                 extra_counts = {
                                     "likes": 0,
@@ -258,40 +301,6 @@ class DataHarvester:
             print(err_msg)
         
         return results
-
-    def fetch_bom_weather(self):
-        weather = []
-        for city, url in self.bom_stations.items():
-            try:
-                headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-                response = requests.get(url, headers=headers, timeout=10)
-                response.raise_for_status()
-
-                raw_data = response.json()
-
-                latest_obs = raw_data['observations']['data'][0]
-
-                standerdized_weather = self.standerdizer.format_standerdization(
-                    platform = 'BoM Weather',
-                    source = city,
-                    post_id = f"weather_{city}_{latest_obs['local_date_time_full']}",
-                    text = f"Current weather in{city}: {latest_obs['air_temp']}°C, {latest_obs['weather']}",
-                    created_at = latest_obs['aest_stats_td'] if 'aest_stats_td' in latest_obs else datetime.now().isoformat(),
-                    location_hint = city,
-                    extra_counts = {
-                        "temp": latest_obs.get('air_temp'),
-                        "humidity": latest_obs.get('rel_hum'),
-                        "rain_trace": latest_obs.get('rain_trace')
-                    }
-                )
-                weather.append(standerdized_weather)
-                print(f"Successfully fetched weather data for {city}")
-                
-            except Exception as e:
-                err_msg = f"Error fetching weather data for {city}: {e}"
-                print(err_msg)
-
-        return weather
     
 def main():
     harvester = DataHarvester()
@@ -299,11 +308,15 @@ def main():
 
     # ========== Mastodon ==========
     try:
+        mstd_unique_posts = {}
         print("[Harvester] Start Fetching data from Mastodon...")
         mastodon_posts = harvester.fetch_mastodon()
 
         for post in mastodon_posts:
-            response = requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+            post_id = post.get('post_id')
+            if post_id not in mstd_unique_posts:
+                response = requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+                mstd_unique_posts[post_id] = post
             if response.status_code == 201:
                 print(f"[Success]: Mastodon post {post['post_id']} has been ingested.")
             else:
@@ -318,11 +331,15 @@ def main():
 
     # ========== BlueSky ==========
     try:
+        bs_unique_posts = {}
         print("[Harvester] Start Fetching data from BlueSky...")
         bs_posts = harvester.fetch_bluesky()
 
         for post in bs_posts:
-            requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+            post_id = post.get('post_id')
+            if post_id not in bs_unique_posts:
+                requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+                bs_unique_posts[post_id] = post
         report.append(f"[BlueSky]: Fetched {len(bs_posts)} posts")
     except Exception as e:
         bs_err = f"[Error]: BlueSky harvesting: {e}"
@@ -331,34 +348,20 @@ def main():
 
     # ========== GDELT ==========
     try:
+        gd_unique_posts = {}
         print("[Harvester] Start Fetching data from GDELT...")
         gd_posts = harvester.fetch_gdelt()
 
         for post in gd_posts:
-            requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+            post_id = post.get('post_id')
+            if post_id not in gd_unique_posts:
+                requests.post(INGEST_FUNCTION_PATH, json=post, timeout=5)
+                gd_unique_posts[post_id] = post
         report.append(f"[GDELT]: Fetched {len(gd_posts)} posts")
     except Exception as e:
         gd_err = f"[Error]: GDELT harvesting: {e}"
         print(gd_err)
         report.append(gd_err)
-    # ========== BoM Weather ==========
-    try:
-        print("[Harvester] Start Fetching data from BoM Weather...")
-        weather_posts = harvester.fetch_bom_weather()
-
-        for weather in weather_posts:
-            response = requests.post(INGEST_FUNCTION_PATH, json=weather, timeout=5)
-            if response.status_code == 201:
-                print(f"[Success]: Weather data for {weather['source']} has been ingested.")
-            else:
-                print(f"[Error]: Failed to ingest weather data for {weather['source']}: {response.text}")
-
-        report.append(f"[BoM Weather]: Fetched weather data for {len(weather_posts)} cities")
-    
-    except Exception as e:
-        bom_err = f"[Error]: BoM Weather harvesting: {e}"
-        print(bom_err)
-        report.append(bom_err)
 
     print(f"Job Finished Summary: {', '.join(report)}")
     return "\n".join(report), 200
