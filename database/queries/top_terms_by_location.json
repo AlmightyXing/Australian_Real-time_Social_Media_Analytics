@@ -3,7 +3,7 @@
   "aggs": {
     "by_location": {
       "terms": {
-        "field": "location_hint",
+        "field": "city",
         "size": 20
       },
       "aggs": {

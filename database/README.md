@@ -53,7 +53,7 @@ Main fields include:
 - `post_id`
 - `text`
 - `created_at`
-- `location_hint`
+- `city`
 - `food_terms`
 - `drink_terms`
 - `all_terms`
@@ -63,8 +63,8 @@ Main fields include:
 - `reply_count`
 - `temperature`
 - `rainfall`
-- `temperature_bucket`
-- `rainfall_bucket`
+- `max_temperature`
+- `rainfall`
 - `url`
 
 ### Queries
@@ -133,26 +133,26 @@ When the final cleaned social media dataset is ready, the same index structure a
 
 ## Weather-related fields
 
-To support the weather-aware food/drink analysis, each social media post may also include the following weather-related fields after matching the post with official weather data by `location_hint` and `created_at`.
+To support the weather-aware food/drink analysis, each social media post may also include the following weather-related fields after matching the post with official weather data by `city` and `created_at`.
 
 Required weather-related fields:
 
 - `temperature`: numeric temperature value, stored as `float`.
 - `rainfall`: numeric rainfall value, stored as `float`.
-- `temperature_bucket`: categorical temperature group, stored as `keyword`, for example `10-20`, `20-30`, `30+`.
-- `rainfall_bucket`: categorical rainfall group, stored as `keyword`, for example `none`, `light`, `moderate`, `heavy`.
+- `max_temperature`: maximum daily temperature, stored as `float`.
+- `rainfall`: daily rainfall value in millimetres, stored as `float`.
 
 These fields are currently included in `data/sample_posts.json` as sample values only. The sample weather values are not real BOM observations. In the final pipeline, these fields should be populated from the selected official weather data source.
 
 ## Additional weather-aware queries
 
-`database/queries/top_terms_by_temperature_bucket.json`
+`database/queries/top_terms_by_max_temperature.json`
 
-This query groups social media posts by `temperature_bucket`, then returns the most frequently mentioned food/drink terms within each temperature group. It can support analysis such as whether cold drinks are discussed more often in warmer weather.
+This query groups social media posts by numeric `max_temperature` ranges, then returns the most frequently mentioned food/drink terms within each temperature range. It can support analysis such as whether cold drinks are discussed more often in warmer weather.
 
-`database/queries/top_terms_by_rainfall_bucket.json`
+`database/queries/top_terms_by_rainfall.json`
 
-This query groups social media posts by `rainfall_bucket`, then returns the most frequently mentioned food/drink terms within each rainfall group. It can support analysis such as whether comfort food or hot drinks are discussed more often during rainy conditions.
+This query groups social media posts by numeric `rainfall` ranges, then returns the most frequently mentioned food/drink terms within each rainfall range. It can support analysis such as whether comfort food or hot drinks are discussed more often during rainy conditions.
 
 ## Data format reminder
 
@@ -160,16 +160,16 @@ When cleaning or transforming raw data from different platforms, the final docum
 
 For weather-aware analysis, the final cleaned documents should include:
 
-- `location_hint`
+- `city`
 - `created_at`
 - `all_terms`
 - `sentiment_score`
 - `temperature`
 - `rainfall`
-- `temperature_bucket`
-- `rainfall_bucket`
+- `max_temperature`
+- `rainfall`
 
-If `location_hint` is only `Australia`, city-level and weather-aware analysis will be limited. For better results, `location_hint` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`.
+If `city` is only `Australia`, city-level and weather-aware analysis will be limited. For better results, `city` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`.
 
 ## Additional platform and location queries
 
@@ -183,10 +183,10 @@ This query groups social media posts by `platform`, then calculates the average 
 
 `database/queries/top_terms_by_location.json`
 
-This query groups social media posts by `location_hint`, then returns the most frequently mentioned food/drink terms within each location. It supports geographical preference analysis across Australian cities.
+This query groups social media posts by `city`, then returns the most frequently mentioned food/drink terms within each location. It supports geographical preference analysis across Australian cities.
 
 `database/queries/sentiment_by_location.json`
 
-This query groups social media posts by `location_hint`, then calculates the average sentiment score and sentiment label distribution for each location. It can support analysis of whether food/drink preferences are more positive or negative in different cities.
+This query groups social media posts by `city`, then calculates the average sentiment score and sentiment label distribution for each location. It can support analysis of whether food/drink preferences are more positive or negative in different cities.
 
-For city-level analysis, `location_hint` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`, instead of only `Australia`.
+For city-level analysis, `city` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`, instead of only `Australia`.
