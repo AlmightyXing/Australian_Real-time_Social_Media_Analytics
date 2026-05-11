@@ -37,9 +37,9 @@ def main():
     for post in posts:
         doc_id = f"{post['platform']}_{post['post_id']}"
         es.index(index=INDEX_NAME, id=doc_id, document=post)
-        print(f"Inserted: {doc_id}")
+        logger.info(f"Inserted: {doc_id}")
 
-    print(f"Inserted {len(posts)} sample posts.")
+    logger.info(f"Inserted {len(posts)} sample posts.")
 
 
 if __name__ == "__main__":

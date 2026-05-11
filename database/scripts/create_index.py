@@ -35,11 +35,11 @@ def main():
         mapping = json.load(f)
 
     if es.indices.exists(index=INDEX_NAME):
-        print(f"Index already exists: {INDEX_NAME}")
+        logger.info(f"Index already exists: {INDEX_NAME}")
         return
 
     es.indices.create(index=INDEX_NAME, body=mapping)
-    print(f"Created index: {INDEX_NAME}")
+    logger.info(f"Created index: {INDEX_NAME}")
 
 
 if __name__ == "__main__":

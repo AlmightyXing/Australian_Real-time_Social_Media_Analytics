@@ -4,9 +4,17 @@ from elasticsearch import Elasticsearch
 import datetime
 import os
 import json
+import logging
 
 ES_URL = "https://elasticsearch-es-http.elastic.svc.cluster.local:9200"
 ES_PATH = "/secrets/default/es-secrets/password"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s',
+    datefmt='%Y-%m-%dT%H:%M:%S'
+)
+logger = logging.getLogger(__name__)
 
 def format_date(raw_date):
     if not raw_date:
@@ -15,22 +23,22 @@ def format_date(raw_date):
     raw_date = str(raw_date).strip()
 
     try:
-        print(f"[DEBUG] Start formatting date: {raw_date}")
+        logger.debug(f" Start formatting date: {raw_date}")
         if "T" in raw_date:
-            print(f"[DEBUG] Start formatting date with 'T': {raw_date}")
+            logger.debug(f" Start formatting date with 'T': {raw_date}")
             clean_text = raw_date.split("T")[0].replace("-", "/")
             return datetime.datetime.strptime(clean_text, "%Y/%m/%d").strftime("%Y-%m-%d")
 
         if "/" in raw_date or "-" in raw_date:
-            print(f"[DEBUG] Start formatting date with '/' or '-': {raw_date}")
+            logger.debug(f" Start formatting date with '/' or '-': {raw_date}")
             clean_text = raw_date.replace("-", "/")
             return datetime.datetime.strptime(clean_text, "%Y/%m/%d").strftime("%Y-%m-%d")
         
         if len(raw_date) >= 8 and raw_date.isdigit():
-            print(f"[DEBUG] Start formatting date in digit: {raw_date}")
+            logger.debug(f" Start formatting date in digit: {raw_date}")
             return f"{raw_date[0:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
     except Exception as e:
-        print(f"[Date Error] Failed to parse date '{raw_date}': {e}")
+        logger.error(f"Failed to parse date '{raw_date}': {e}")
         return None
 
 @lru_cache
@@ -46,10 +54,10 @@ def search_weather(city, time, es_pasword):
                 [ES_URL], 
                 basic_auth=("elastic", es_pasword), 
                 verify_certs=False,
-                request_timeout=5
+                request_timeout=30
             )
     except Exception as e:
-        print(f"Authentication failed: {str(e)}")
+        logger.error(f"Authentication failed: {str(e)}")
         return weather_info
     
     try:
@@ -57,7 +65,7 @@ def search_weather(city, time, es_pasword):
     except Exception:
         target_date = None
 
-    print(f"[DEBUG] Trying searching date '{target_date}' and city '{city}' in ES...")
+    logger.debug(f" Trying searching date '{target_date}' and city '{city}' in ES...")
     if target_date and city != "Australia":
         try:
             query = {
@@ -75,21 +83,21 @@ def search_weather(city, time, es_pasword):
             if res['hits']['total']['value'] > 0:
                 bom_record = res['hits']['hits'][0]['_source']
                 weather_info = {
-                    "min_temperature": bom_record.get("min_temp"),
-                    "max_temperature": bom_record.get("max_temp"),
-                    "rainfall": bom_record.get("rain_mm")
+                    "min_temperature": float(bom_record.get("min_temp")),
+                    "max_temperature": float(bom_record.get("max_temp")),
+                    "rainfall": float(bom_record.get("rain_mm"))
                 }
-                print("[Ingest] Found weather record, sychronized successfully.")
+                logger.info("[Ingest] Found weather record, sychronized successfully.")
             else:
-                print(f"[Ingest] Failed finding weather record for {city} in {target_date}.")
+                logger.info(f"[Ingest] Failed finding weather record for {city} in {target_date}.")
             
         except Exception as e:
-            print(f"[Error] Failed to search data in ES: {e}")
+            logger.error(f"Failed to search data in ES: {e}")
 
     return weather_info
 
 def main():
-    print("---[DEBUG] Ingest Function Trigger---")
+    logger.info("---[DEBUG] Ingest Function Trigger---")
     try:
         if os.path.exists(ES_PATH):
             with open(ES_PATH, 'r') as f:
@@ -101,7 +109,7 @@ def main():
                 [ES_URL], 
                 basic_auth=("elastic", ES_PASSWORD), 
                 verify_certs=False,
-                request_timeout=5
+                request_timeout=30
             )
     except Exception as e:
         return f"Authentication failed: {str(e)}", 500
@@ -115,7 +123,7 @@ def main():
         ses = None
         if isinstance(post_data, list):
             # Save data in weather repository
-            print("[Ingest] Start recording weather records...")
+            logger.info("[Ingest] Start recording weather records...")
             for post in post_data:
                 post_date = post.get("date")
                 standard_date = format_date(post_date)
@@ -123,16 +131,16 @@ def main():
                 post_loc = post.get("city")
                 post_id = f"{post_loc}_{standard_date}".replace(" ", "_").lower()
                 ses = es.index(index="bom_weather", id=post_id, document=post)
-            print("[Ingest] Weather info recorded successfully.")
+            logger.info("[Ingest] Weather info recorded successfully.")
 
         else: 
             # Synchronize weather information and insert into JSON content
             platform = post_data.get("platform", "Unkown")
             city = post_data.get("city", "Australia")
             time = post_data.get("created_at", "")
-            print(f"[Ingest] Start sychoronizing weather data from {platform} in {city} at {time}...")
+            logger.info(f"[Ingest] Start sychoronizing weather data from {platform} in {city} at {time}...")
             weather_info = search_weather(city, time, ES_PASSWORD)
-            print(f"[DEBUG] Get weather_info: {weather_info}")
+            logger.debug(f" Get weather_info: {weather_info}")
 
             # Set timestamp
             post_data.update(weather_info)
@@ -153,5 +161,5 @@ def main():
     
     except Exception as e:
         # Print error info
-        print(f"[Ingest Error] Fail to ingest data: {str(e)}")
+        logger.error(f"[Ingest Error] Fail to ingest data: {str(e)}")
         return f"Internal Server Error: {str(e)}", 500

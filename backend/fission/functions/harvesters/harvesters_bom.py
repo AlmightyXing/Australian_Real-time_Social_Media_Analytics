@@ -7,7 +7,7 @@ Student4:Name - ID
 Student5:Name - ID
 """
 
-print(">>> [System] Weather Harvester Loading...")
+import logging
 import requests
 import os
 import csv
@@ -15,6 +15,15 @@ import io
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
 INGEST_FUNCTION_PATH = "http://router.fission.svc.cluster.local/ingest-data" 
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s',
+    datefmt='%Y-%m-%dT%H:%M:%S'
+)
+logger = logging.getLogger(__name__)
+
+logger.info(">>> [System] Weather Harvester Loading...")
 
 class DataHarvester:
     def __init__(self):
@@ -56,11 +65,11 @@ class DataHarvester:
                     dates += 1
                 
                 weather.append(weather_date)
-                print(f"Successfully fetched weather data for {city} for {dates} dates.")
+                logger.info(f"Successfully fetched weather data for {city} for {dates} dates.")
 
             except Exception as e:
                 err_msg = f"Error fetching weather data for {city}: {e}"
-                print(err_msg)
+                logger.error(err_msg)
 
         return weather
     
@@ -69,24 +78,24 @@ def main():
     report = []
     # ========== BoM Weather ==========
     try:
-        print("[Harvester] Start Fetching data from BoM Weather...")
+        logger.info("[Harvester] Start Fetching data from BoM Weather...")
         weather_posts = harvester.fetch_bom_weather()
 
         for weather in weather_posts:
-            response = requests.post(INGEST_FUNCTION_PATH, json=weather, timeout=5)
+            response = requests.post(INGEST_FUNCTION_PATH, json=weather, timeout=30)
             if response.status_code == 201:
-                print(f"[Success]: Weather data for {weather[0]['city']} has been ingested.")
+                logger.info(f"[Success]: Weather data for {weather[0]['city']} has been ingested.")
             else:
-                print(f"[Error]: Failed to ingest weather data for {weather[0]['city']}: {response.text}")
+                logger.error(f"Failed to ingest weather data for {weather[0]['city']}: {response.text}")
 
         report.append(f"[BoM Weather]: Fetched weather data for {len(weather_posts)} cities")
     
     except Exception as e:
         bom_err = f"[Error]: BoM Weather harvesting: {e}"
-        print(bom_err)
+        logger.error(bom_err)
         report.append(bom_err)
 
-    print(f"Job Finished Summary: {', '.join(report)}")
+    logger.info(f"Job Finished Summary: {', '.join(report)}")
     return "\n".join(report), 200
 
 if __name__ == "__main__":
