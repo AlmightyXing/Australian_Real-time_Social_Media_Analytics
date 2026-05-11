@@ -22,9 +22,6 @@
       "created_at": {
         "type": "date"
       },
-      "location_hint": {
-        "type": "keyword"
-      },
       "food_terms": {
         "type": "keyword"
       },
@@ -50,17 +47,17 @@
         "type": "keyword",
         "index": false
       },
-      "temperature": {
-        "type": "float"
-      },
       "rainfall": {
         "type": "float"
       },
-      "temperature_bucket": {
+      "city": {
         "type": "keyword"
       },
-      "rainfall_bucket": {
-        "type": "keyword"
+      "min_temperature": {
+        "type": "float"
+      },
+      "max_temperature": {
+        "type": "float"
       }
     }
   }

@@ -1,0 +1,59 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "exists": {
+            "field": "all_terms"
+          }
+        },
+        {
+          "exists": {
+            "field": "rainfall"
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "by_rainfall_range": {
+      "range": {
+        "field": "rainfall",
+        "ranges": [
+          {
+            "key": "none",
+            "to": 0.1
+          },
+          {
+            "key": "light",
+            "from": 0.1,
+            "to": 5
+          },
+          {
+            "key": "moderate",
+            "from": 5,
+            "to": 20
+          },
+          {
+            "key": "heavy",
+            "from": 20
+          }
+        ]
+      },
+      "aggs": {
+        "top_terms": {
+          "terms": {
+            "field": "all_terms",
+            "size": 10
+          }
+        },
+        "avg_sentiment": {
+          "avg": {
+            "field": "sentiment_score"
+          }
+        }
+      }
+    }
+  }
+}
