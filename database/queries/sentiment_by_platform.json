@@ -1,0 +1,24 @@
+{
+  "size": 0,
+  "aggs": {
+    "by_platform": {
+      "terms": {
+        "field": "platform",
+        "size": 10
+      },
+      "aggs": {
+        "avg_sentiment": {
+          "avg": {
+            "field": "sentiment_score"
+          }
+        },
+        "sentiment_labels": {
+          "terms": {
+            "field": "sentiment_label",
+            "size": 5
+          }
+        }
+      }
+    }
+  }
+}

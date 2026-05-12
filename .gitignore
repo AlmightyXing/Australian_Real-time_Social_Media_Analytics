@@ -5,6 +5,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .venv/
+.venv_linux/
 venv/
 
 # Jupyter
@@ -32,3 +33,35 @@ htmlcov/
 tmp/
 logs/
 
+# OpenStack & Sensitive Creds
+*-openrc.sh
+config.*.yaml
+.fission/
+
+# Data and large files
+data/*
+!data/.gitkeep
+*.json
+*.csv
+
+# Ensure Fission specs ARE tracked
+!backend/fission/specs/*.yaml
+
+# All Shell Script
+
+# Binary Tools
+/kubectl
+/helm
+/fission
+get_helm.sh
+
+# SSH Keys
+*.pem
+id_rsa*
+
+# Kubernetes Config
+.kube/
+config
+
+# Others
+staff_files

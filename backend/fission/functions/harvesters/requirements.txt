@@ -1,0 +1,5 @@
+requests
+beautifulsoup4
+nltk
+textblob
+elasticsearch>=8.0.0

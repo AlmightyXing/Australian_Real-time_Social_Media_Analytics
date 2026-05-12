@@ -1,0 +1,51 @@
+include:
+- functions/ingest/*
+kind: ArchiveUploadSpec
+name: ingest-v4-src
+root: functions/ingest
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: ingest-v4-pkg
+spec:
+  deployment:
+    checksum: {}
+  environment:
+    name: python-env
+  source:
+    checksum: {}
+    type: url
+    url: "archive://ingest-v4-src"
+status:
+  buildstatus: pending
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: ingest-v4
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+    namespace: ""
+  functionTimeout: 60
+  idletimeout: 120
+  package:
+    functionName: ingest.main
+    packageref:
+      name: ingest-v4-pkg
+  secrets:
+    - name: es-secrets
+  requestsPerPod: 1
+  resources: {}

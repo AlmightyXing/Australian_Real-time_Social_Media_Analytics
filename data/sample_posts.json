@@ -1,0 +1,123 @@
+[
+  {
+    "platform": "reddit",
+    "source": "r/Melbourne",
+    "post_id": "reddit_001",
+    "text": "Best coffee in Melbourne CBD, really love this place.",
+    "created_at": "2026-05-01T10:00:00Z",
+    "food_terms": [],
+    "drink_terms": [
+      "coffee"
+    ],
+    "all_terms": [
+      "coffee"
+    ],
+    "sentiment_score": 0.85,
+    "sentiment_label": "positive",
+    "like_count": 128,
+    "reply_count": 34,
+    "url": "https://example.com/reddit_001",
+    "rainfall": 0.0,
+    "city": "Melbourne",
+    "min_temperature": 15.5,
+    "max_temperature": 21.5
+  },
+  {
+    "platform": "reddit",
+    "source": "r/Sydney",
+    "post_id": "reddit_002",
+    "text": "The burger was okay but the chips were disappointing.",
+    "created_at": "2026-05-01T11:30:00Z",
+    "food_terms": [
+      "burger",
+      "chips"
+    ],
+    "drink_terms": [],
+    "all_terms": [
+      "burger",
+      "chips"
+    ],
+    "sentiment_score": -0.25,
+    "sentiment_label": "negative",
+    "like_count": 42,
+    "reply_count": 10,
+    "url": "https://example.com/reddit_002",
+    "rainfall": 1.2,
+    "city": "Sydney",
+    "min_temperature": 20.0,
+    "max_temperature": 26.0
+  },
+  {
+    "platform": "bluesky",
+    "source": "GuardianAustralia",
+    "post_id": "bsky_001",
+    "text": "Australians are talking more about bubble tea and iced coffee during warm weather.",
+    "created_at": "2026-05-02T09:15:00Z",
+    "food_terms": [],
+    "drink_terms": [
+      "bubble tea",
+      "iced coffee"
+    ],
+    "all_terms": [
+      "bubble tea",
+      "iced coffee"
+    ],
+    "sentiment_score": 0.55,
+    "sentiment_label": "positive",
+    "like_count": 77,
+    "reply_count": 12,
+    "url": "https://example.com/bsky_001",
+    "rainfall": 0.0,
+    "city": "Australia",
+    "min_temperature": 22.0,
+    "max_temperature": 28.0
+  },
+  {
+    "platform": "mastodon",
+    "source": "AusSocial",
+    "post_id": "mastodon_001",
+    "text": "Pizza night with friends. Pretty good!",
+    "created_at": "2026-05-02T18:45:00Z",
+    "food_terms": [
+      "pizza"
+    ],
+    "drink_terms": [],
+    "all_terms": [
+      "pizza"
+    ],
+    "sentiment_score": 0.7,
+    "sentiment_label": "positive",
+    "like_count": 23,
+    "reply_count": 4,
+    "url": "https://example.com/mastodon_001",
+    "rainfall": 0.0,
+    "city": "Australia",
+    "min_temperature": 22.0,
+    "max_temperature": 28.0
+  },
+  {
+    "platform": "reddit",
+    "source": "r/Melbourne",
+    "post_id": "reddit_003",
+    "text": "Coffee is great, but bubble tea is too sweet for me.",
+    "created_at": "2026-05-03T08:20:00Z",
+    "food_terms": [],
+    "drink_terms": [
+      "coffee",
+      "bubble tea"
+    ],
+    "all_terms": [
+      "coffee",
+      "bubble tea"
+    ],
+    "sentiment_score": 0.2,
+    "sentiment_label": "neutral",
+    "like_count": 65,
+    "reply_count": 18,
+    "url": "https://example.com/reddit_003",
+    "rainfall": 0.0,
+    "city": "Melbourne",
+    "min_temperature": 15.5,
+    "max_temperature": 21.5
+  }
+]

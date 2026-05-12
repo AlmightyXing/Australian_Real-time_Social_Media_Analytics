@@ -1,0 +1,80 @@
+include:
+- functions/harvesters/*
+- functions/harvesters/nltk_data/**/*
+kind: ArchiveUploadSpec
+name: harvesters-v4-src
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: harvesters-v4-pkg
+spec:
+  deployment:
+    checksum: {}
+  environment:
+    name: python-env
+  source:
+    checksum: {}
+    type: url
+    url: archive://harvesters-v4-src
+status:
+  buildstatus: pending
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: harvesters-medias
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 240
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+  functionTimeout: 300
+  idletimeout: 120
+  package:
+    functionName: harvesters_medias.main
+    packageref:
+      name: harvesters-v4-pkg
+  secrets:
+    - name: mastodon-secrets
+    - name: bsky-secrets
+  requestsPerPod: 1
+  resources: {}
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: harvesters-bom
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 240
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+  functionTimeout: 300
+  idletimeout: 120
+  package:
+    functionName: harvesters_bom.main
+    packageref:
+      name: harvesters-v4-pkg
+  secrets:
+    - name: mastodon-secrets
+    - name: bsky-secrets
+  requestsPerPod: 1
+  resources: {}

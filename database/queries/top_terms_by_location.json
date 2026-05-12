@@ -1,0 +1,24 @@
+{
+  "size": 0,
+  "aggs": {
+    "by_location": {
+      "terms": {
+        "field": "city",
+        "size": 20
+      },
+      "aggs": {
+        "top_terms": {
+          "terms": {
+            "field": "all_terms",
+            "size": 10
+          }
+        },
+        "avg_sentiment": {
+          "avg": {
+            "field": "sentiment_score"
+          }
+        }
+      }
+    }
+  }
+}
