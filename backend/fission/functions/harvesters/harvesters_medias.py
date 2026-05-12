@@ -36,12 +36,12 @@ FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
 CITIES = ['Melbourne', 'Sydney', 'Brisbane', 'Perth', 'Hobart']
 TARGET_TAGS = [
-    "food", "restaurant", "eats", "dining", "BBQ", "cost of living",
-    "Melbourne food", "Melbourne restaurant", "Melbourne eats", "Melbourne dining", "Melbourne BBQ", "Melbourne cost of living",
+    "food", "restaurant", "eats", "dining", "BBQ", "costofliving",
+    "Melbourne food", "Melbourne restaurant", "Melbourne eats", "Melbourne dining", "Melbourne BBQ", "Melbourne costofliving",
     "Sydney food", "Sydney restaurant", "Sydney eats", "Sydney dining", "Sydney BBQ", "Sydney cost of living",
-    "Brisbane food", "Brisbane restaurant", "Brisbane eats", "Brisbane dining", "Brisbane BBQ", "Brisbane cost of living",
-    "Perth food", "Perth restaurant", "Perth eats", "Perth dining", "Perth BBQ", "Perth cost of living",
-    "Hobart food", "Hobart restaurant", "Hobart eats", "Hobart dining", "Hobart BBQ", "Hobart cost of living"
+    "Brisbane food", "Brisbane restaurant", "Brisbane eats", "Brisbane dining", "Brisbane BBQ", "Brisbane costofliving",
+    "Perth food", "Perth restaurant", "Perth eats", "Perth dining", "Perth BBQ", "Perth costofliving",
+    "Hobart food", "Hobart restaurant", "Hobart eats", "Hobart dining", "Hobart BBQ", "Hobart costofliving"
 ]
 
 def read_secret(name, key):
@@ -122,11 +122,17 @@ class DataHarvester:
 
         # ========== Mastodon ==========
         # Get token from env
+        MASTODON_INSTANCE = [
+            "https://aus.social",
+            "https://mastodon.au",
+            "https://mstdn.au",
+            "https://me.dm"
+        ]
         self.mastodon_token = read_secret("mastodon-secrets", "token")
         if not self.mastodon_token:
             logger.warning(" Mastodon's Token doesn't exist.")
         # Select local instance
-        self.mastodon_instance = os.getenv("MASTODON_INSTANCE", "https://aus.social")
+        self.mastodon_instance = os.getenv("MASTODON_INSTANCE", MASTODON_INSTANCE)
 
         # ========== BlueSky ==========
         self.bsky_handle = read_secret("bsky-secrets", "handle")
@@ -142,55 +148,54 @@ class DataHarvester:
         MASTODON_QUIRES = ["food", "restaurant", "eats", "dining", "BBQ", "cost of living"]
 
         results = []
-        try:
-            for q in MASTODON_QUIRES:
-                # Implementation for fetching Mastodon data would go here
-                params = {
-                    "any[]": MASTODON_QUIRES,
-                    "local": False,
-                    "limit": 100,
-                }
-                response = requests.get(
-                    f"{self.mastodon_instance}/api/v1/timelines/tag/{q}",
-                    headers=headers,
-                    params=params,
-                    timeout=40
-                )
-                response.raise_for_status()
-                posts = response.json()
-                # logger.debug(f" Mastodon Raws: -> {json.dumps(posts[0])}")
-                
-
-                for post in posts:
-                    # 1. Clean the post into pure text
-                    matched_city = "Australia"
-                    soup = BeautifulSoup(post['content'], 'html.parser')
-                    clean_text = soup.get_text()
-                    for city in CITIES:
-                        if city.lower() in clean_text.lower():
-                            matched_city = city
-                            break
-                    if matched_city == "Australia":
-                        continue
-
-                    # 2. Standardize the output
-                    standardized_entry = self.standerdizer.format_standerdization(
-                        platform = 'Mastodon',
-                        source = self.mastodon_instance,
-                        post_id = post['id'],
-                        text = clean_text,
-                        created_at = post['created_at'],
-                        city = matched_city,
-                        url = post['url'],
-                        extra_counts={
-                            "likes": post.get('favourites_count', 0),
-                            "replies": post.get('replies_count', 0)
-                        }
+        for instance in self.mastodon_instance:
+            try:
+                logger.info(f"[Mastodon] Start fetching data from {instance}")
+                for q in TARGET_TAGS:
+                    # Implementation for fetching Mastodon data would go here
+                    params = {
+                        "local": False,
+                        "limit": 40,
+                    }
+                    response = requests.get(
+                        f"{instance}/api/v1/timelines/tag/{q}",
+                        headers=headers,
+                        params=params,
+                        timeout=40
                     )
-                    results.append(standardized_entry)
-        except requests.RequestException as e:
-            err_msg = f"Error fetching Mastodon data: {e}"
-            logger.error(err_msg)
+                    response.raise_for_status()
+                    posts = response.json()
+
+                    for post in posts:
+                        # 1. Clean the post into pure text
+                        matched_city = "Australia"
+                        soup = BeautifulSoup(post['content'], 'html.parser')
+                        clean_text = soup.get_text()
+                        for city in CITIES:
+                            if city.lower() in clean_text.lower():
+                                matched_city = city
+                                break
+                        if matched_city == "Australia":
+                            continue
+
+                        # 2. Standardize the output
+                        standardized_entry = self.standerdizer.format_standerdization(
+                            platform = 'Mastodon',
+                            source = self.mastodon_instance,
+                            post_id = post['id'],
+                            text = clean_text,
+                            created_at = post['created_at'],
+                            city = matched_city,
+                            url = post['url'],
+                            extra_counts={
+                                "likes": post.get('favourites_count', 0),
+                                "replies": post.get('replies_count', 0)
+                            }
+                        )
+                        results.append(standardized_entry)
+            except Exception as e:
+                logger.error(f"[Error] Failed fetching data from {instance}: {e}")
+                continue
 
         return results
         
@@ -295,11 +300,16 @@ class DataHarvester:
                         
                         TARGET_THEMES = ["FOOD", "COST_OF_LIVING", "RESTAURANT", "EAT", "DRINK", "GROCERY", "AGRICULTURE"]
                         if '#AS#' in art[9] and any(theme in art[8] for theme in TARGET_THEMES):
+                            article_url = art[4]
+                            logger.info(f"[GDELT] Scrapping content from: {article_url}")
+                            web_text = self._extract_article_text(article_url)
+                            clean_text = web_text if web_text else f"Themes: {art[8]}"
+
                             standardized_entry = self.standerdizer.format_standerdization(
                                 platform = 'GDELT',
                                 source = 'gdelt_gkg',
                                 post_id = str(art[4]),
-                                text = str(art[8]),
+                                text = clean_text,
                                 created_at = str(art[1]),
                                 city = matched_city,
                                 url = latest_gkg_url,
@@ -318,6 +328,24 @@ class DataHarvester:
         
         return results
     
+    def _extract_article_text(self, url):
+        try:
+            headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+            resp = requests.get(url, timeout=5, headers=headers)
+            resp.raise_for_status()
+
+            soup = BeautifulSoup(resp.content, 'html.parser')
+
+            for script_or_style in soup(["script", "style", "nav", "footer", "header"]):
+                script_or_style.decompose()
+            
+            text = soup.get_text(separator=' ', strip=True)
+            logger.info(f"[GDELT] Successfully get text from {url}")
+            return text[:2000]
+        except Exception as e:
+            logger.warning(f"[GDELT] Skip URL {url} due to error: {e}")
+            return ""
+
 def main():
     harvester = DataHarvester()
     report = []
@@ -331,13 +359,8 @@ def main():
         for post in mastodon_posts:
             post_id = post.get('post_id')
             if post_id not in mstd_unique_posts:
-                response = requests.post(INGEST_FUNCTION_PATH, json=post, timeout=30)
+                requests.post(INGEST_FUNCTION_PATH, json=post, timeout=30)
                 mstd_unique_posts[post_id] = post
-            if response.status_code == 201:
-                logger.info(f"[Success]: Mastodon post {post['post_id']} has been ingested.")
-            else:
-                logger.error(f"Failed to ingest Mastodon post {post['post_id']}: {response.text}")
-
         report.append(f"[Mastodon]: Fetched {len(mastodon_posts)} posts")
     
     except Exception as e:
@@ -357,6 +380,7 @@ def main():
                 requests.post(INGEST_FUNCTION_PATH, json=post, timeout=30)
                 bs_unique_posts[post_id] = post
         report.append(f"[BlueSky]: Fetched {len(bs_posts)} posts")
+
     except Exception as e:
         bs_err = f"[Error]: BlueSky harvesting: {e}"
         logger.error(bs_err)
@@ -374,6 +398,7 @@ def main():
                 requests.post(INGEST_FUNCTION_PATH, json=post, timeout=30)
                 gd_unique_posts[post_id] = post
         report.append(f"[GDELT]: Fetched {len(gd_posts)} posts")
+
     except Exception as e:
         gd_err = f"[Error]: GDELT harvesting: {e}"
         logger.error(gd_err)
