@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+elasticsearch>=8.0.0
+pandas
+python-dotenv
+
