@@ -85,7 +85,7 @@ def platform_summary():
     return [{"platform": p, "count": int(c)} for p, c in counts.items()]
 
 @app.get("/api/sentiment")
-def sentiment(limit: int = 1000):
+def sentiment():
     docs = scroll_all(INDEX_NAME)
 
     return [
