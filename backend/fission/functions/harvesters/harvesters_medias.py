@@ -175,8 +175,8 @@ class DataHarvester:
                             if city.lower() in clean_text.lower():
                                 matched_city = city
                                 break
-                        if matched_city == "Australia":
-                            continue
+                        # if matched_city == "Australia":
+                        #     continue
 
                         # 2. Standardize the output
                         standardized_entry = self.standerdizer.format_standerdization(
@@ -240,8 +240,8 @@ class DataHarvester:
                         if city.lower() in clean_text.lower():
                             matched_city = city
                             break
-                    if matched_city == "Australia":
-                        continue
+                    # if matched_city == "Australia":
+                    #     continue
                     
                     # 3. Standardize the output
                     standardized_entry = self.standerdizer.format_standerdization(
@@ -295,8 +295,8 @@ class DataHarvester:
                             if city.upper() in art[9].upper() or city.upper() in art[8].upper():
                                 matched_city = city
                                 break
-                        if matched_city == "Australia":
-                            continue
+                        # if matched_city == "Australia":
+                        #     continue
                         
                         TARGET_THEMES = ["FOOD", "COST_OF_LIVING", "RESTAURANT", "EAT", "DRINK", "GROCERY", "AGRICULTURE"]
                         if '#AS#' in art[9] and any(theme in art[8] for theme in TARGET_THEMES):

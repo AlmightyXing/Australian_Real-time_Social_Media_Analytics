@@ -2,13 +2,13 @@ include:
 - functions/harvesters/*
 - functions/harvesters/nltk_data/**/*
 kind: ArchiveUploadSpec
-name: harvesters-v4-src
+name: harvesters-v5-src
 
 ---
 apiVersion: fission.io/v1
 kind: Package
 metadata:
-  name: harvesters-v4-pkg
+  name: harvesters-v5-pkg
 spec:
   deployment:
     checksum: {}
@@ -17,7 +17,7 @@ spec:
   source:
     checksum: {}
     type: url
-    url: archive://harvesters-v4-src
+    url: archive://harvesters-v5-src
 status:
   buildstatus: pending
 
@@ -43,7 +43,7 @@ spec:
   package:
     functionName: harvesters_medias.main
     packageref:
-      name: harvesters-v4-pkg
+      name: harvesters-v5-pkg
   secrets:
     - name: mastodon-secrets
     - name: bsky-secrets
@@ -72,9 +72,44 @@ spec:
   package:
     functionName: harvesters_bom.main
     packageref:
-      name: harvesters-v4-pkg
+      name: harvesters-v5-pkg
   secrets:
     - name: mastodon-secrets
     - name: bsky-secrets
   requestsPerPod: 1
   resources: {}
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: harvesters-backfill
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 240
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+  executionTimeout: 1800
+  idletimeout: 1800
+  package:
+    functionName: harvesters_backfill.main
+    packageref:
+      name: harvesters-v5-pkg
+  secrets:
+    - name: mastodon-secrets
+    - name: bsky-secrets
+  requestsPerPod: 1
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "1024Mi"
+      requests:
+      cpu: "200m"
+      memory: "512Mi"
