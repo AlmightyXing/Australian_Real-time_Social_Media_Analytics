@@ -33,77 +33,93 @@ def get_es():
         verify_certs=False,
     )
 
+def scroll_all(index, batch_size=1000, query={"match_all": {}}):
+    es = get_es()
+    data = []
+
+    # Initial search with scroll
+    page = es.search(
+        index=index,
+        scroll="2m",
+        size=batch_size,
+        body={"query": query}
+    )
+
+    sid = page["_scroll_id"]
+    hits = page["hits"]["hits"]
+
+    # Loop until no more hits
+    while hits:
+        data.extend([h["_source"] for h in hits])
+        page = es.scroll(scroll_id=sid, scroll="2m")
+        sid = page["_scroll_id"]
+        hits = page["hits"]["hits"]
+
+    return data
+
 @app.get("/api/top-foods")
 def top_foods(limit: int = 10):
-    es = get_es()
-    body = {
-        "size": 0,
-        "aggs": {
-            "foods": {
-                "terms": {"field": "food_terms.keyword", "size": limit}
-            }
-        }
-    }
-    res = es.search(index="australia_food_drink_posts", body=body)
-    buckets = res["aggregations"]["foods"]["buckets"]
-    return [{"food": b["key"], "count": b["doc_count"]} for b in buckets]
+    docs = scroll_all(INDEX_NAME)
+
+    # Extract food terms
+    foods = []
+    for d in docs:
+        if "food_terms" in d and isinstance(d["food_terms"], list):
+            foods.extend(d["food_terms"])
+
+    # Count frequencies
+    df = pd.DataFrame(foods, columns=["food"])
+    counts = df["food"].value_counts().head(limit)
+
+    return [{"food": f, "count": int(c)} for f, c in counts.items()]
+
 
 @app.get("/api/platform-summary")
 def platform_summary():
-    es = get_es()
-    body = {
-        "size": 0,
-        "aggs": {
-            "platforms": {
-                "terms": {"field": "platform.keyword", "size": 10}
-            }
-        }
-    }
-    res = es.search(index="australia_food_drink_posts", body=body)
-    buckets = res["aggregations"]["platforms"]["buckets"]
-    return [{"platform": b["key"], "count": b["doc_count"]} for b in buckets]
+    docs = scroll_all(INDEX_NAME)
+
+    platforms = [d.get("platform", "unknown") for d in docs]
+    df = pd.DataFrame(platforms, columns=["platform"])
+    counts = df["platform"].value_counts()
+
+    return [{"platform": p, "count": int(c)} for p, c in counts.items()]
 
 @app.get("/api/sentiment")
 def sentiment(limit: int = 1000):
-    es = get_es()
-    body = {
-        "size": limit,
-        "_source": ["sentiment_score", "sentiment_label", "platform", "city"],
-        "query": {"match_all": {}}
-    }
-    res = es.search(index="australia_food_drink_posts", body=body)
-    return [hit["_source"] for hit in res["hits"]["hits"]]
+    docs = scroll_all(INDEX_NAME)
 
+    # Trim to limit
+    docs = docs[:limit]
+
+    return [
+        {
+            "sentiment_score": d.get("sentiment_score"),
+            "sentiment_label": d.get("sentiment_label"),
+            "platform": d.get("platform"),
+            "city": d.get("city")
+        }
+        for d in docs
+    ]
 
 @app.get("/api/dataframe")
-def get_dataframe(limit: int = 10000):
-    """
-    Fetch documents from ElasticSearch and convert them into a Pandas DataFrame.
-    Returns the DataFrame as JSON for frontend use.
-    """
-    es = get_es()
-    body = {
-        "size": limit,
-        "query": {"match_all": {}}
-    }
-    res = es.search(index=INDEX_NAME, body=body)
-    docs = [hit["_source"] for hit in res["hits"]["hits"]]
+def get_dataframe():
+    docs = scroll_all(INDEX_NAME)
 
-    # Convert to DataFrame
     df = pd.DataFrame.from_records(docs)
 
-    # Flatten list fields: take first element or empty string
+    # Flatten list fields
     for col in ["food_terms", "drink_terms", "all_terms"]:
         if col in df.columns:
             df[col] = df[col].apply(
                 lambda x: x[0] if isinstance(x, list) and len(x) > 0 else "none"
             )
 
-    # Optional: reorder columns
-    df = df[
-        ["platform", "source", "post_id", "text", "created_at", "city",
-         "food_terms", "drink_terms", "sentiment_score", "sentiment_label",
-         "min_temperature", "max_temperature", "rainfall"]
-    ].fillna("none")
+    # Reorder columns if they exist
+    cols = [
+        "platform", "source", "post_id", "text", "created_at", "city",
+        "food_terms", "drink_terms", "all_terms","sentiment_score", "sentiment_label",
+        "min_temperature", "max_temperature", "rainfall"
+    ]
+    df = df[[c for c in cols if c in df.columns]].fillna("none")
 
     return df.to_dict(orient="records")
