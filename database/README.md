@@ -190,3 +190,23 @@ This query groups social media posts by `city`, then returns the most frequently
 This query groups social media posts by `city`, then calculates the average sentiment score and sentiment label distribution for each location. It can support analysis of whether food/drink preferences are more positive or negative in different cities.
 
 For city-level analysis, `city` should be as specific as possible, such as `Melbourne`, `Sydney`, `Brisbane`, `Perth`, or `Hobart`, instead of only `Australia`.
+
+## Restaurant frequency before and after free public transport
+
+`database/queries/restaurant_frequency_melbourne_before_after.json`
+
+This query supports the event-based restaurant analysis for Melbourne. It filters social media posts to `city = Melbourne` and searches for restaurant-related mentions in `text` and `all_terms`.
+
+The query compares two periods:
+
+- Before free public transport: `2025-01-01` to `2026-03-30`
+- After free public transport: `2026-04-01` to `2026-05-13`
+
+The transition day `2026-03-31` is excluded.
+
+Because the before and after periods have different lengths, the results should be compared using daily mention frequency rather than raw total counts:
+
+- `before_frequency = before_free_transport.doc_count / 454`
+- `after_frequency = after_free_transport.doc_count / 43`
+
+This query can be used to examine whether restaurant-related discussion frequency increased after the introduction of free public transport in Melbourne.
