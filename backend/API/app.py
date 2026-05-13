@@ -88,9 +88,6 @@ def platform_summary():
 def sentiment(limit: int = 1000):
     docs = scroll_all(INDEX_NAME)
 
-    # Trim to limit
-    docs = docs[:limit]
-
     return [
         {
             "sentiment_score": d.get("sentiment_score"),
