@@ -6,7 +6,7 @@ spec:
   createingress: false
   functionref:
     functionweights: null
-    name: ingest-v4
+    name: ingest-v5
     type: name
   host: ""
   ingressconfig:
