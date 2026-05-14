@@ -19,3 +19,49 @@ spec:
   - POST
   prefix: ""
   relativeurl: /ingest-data
+
+---
+apiVersion: fission.io/v1
+kind: HTTPTrigger
+metadata:
+  name: ingest-backfill-route
+spec:
+  createingress: false
+  functionref:
+    functionweights: null
+    name: ingest-backfill
+    type: name
+  host: ""
+  ingressconfig:
+    annotations: null
+    host: '*'
+    path: /ingest-backfill
+    tls: ""
+  method: ""
+  methods:
+  - POST
+  prefix: ""
+  relativeurl: /ingest-backfill
+
+---
+apiVersion: fission.io/v1
+kind: HTTPTrigger
+metadata:
+  name: ingest-bom-route
+spec:
+  createingress: false
+  functionref:
+    functionweights: null
+    name: ingest-bom
+    type: name
+  host: ""
+  ingressconfig:
+    annotations: null
+    host: '*'
+    path: /ingest-bom
+    tls: ""
+  method: ""
+  methods:
+  - POST
+  prefix: ""
+  relativeurl: /ingest-bom

@@ -79,3 +79,31 @@ spec:
   requestsPerPod: 1
   resources: {}
 
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: ingest-bom
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+    namespace: ""
+  functionTimeout: 60
+  idletimeout: 120
+  package:
+    functionName: ingest_bom_backfill.main
+    packageref:
+      name: ingest-v5-pkg
+  secrets:
+    - name: es-secrets
+  requestsPerPod: 1
+  resources: {}

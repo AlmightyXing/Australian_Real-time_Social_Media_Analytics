@@ -96,8 +96,8 @@ spec:
   concurrency: 500
   environment:
     name: python-env
-  executionTimeout: 1800
-  idletimeout: 1800
+  executionTimeout: 3600
+  idletimeout: 3600
   package:
     functionName: harvesters_backfill.main
     packageref:
@@ -113,3 +113,32 @@ spec:
       requests:
       cpu: "200m"
       memory: "512Mi"
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: harvesters-bom-backfill
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 240
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python-env
+  functionTimeout: 300
+  idletimeout: 120
+  package:
+    functionName: harvesters_bom_backfill.main
+    packageref:
+      name: harvesters-v5-pkg
+  secrets:
+    - name: mastodon-secrets
+    - name: bsky-secrets
+  requestsPerPod: 1
+  resources: {}

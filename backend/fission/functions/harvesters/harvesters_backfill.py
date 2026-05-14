@@ -29,7 +29,7 @@ logger.info(">>> [System] Media Harvester Loading...")
 
 FISSION_ROUTER_URL = os.getenv("FISSION_ROUTER", "http://router.fission.svc.cluster.local")
 INGEST_FUNCTION_PATH = "http://router.fission.svc.cluster.local/ingest-backfill" # THIS SHOULD BE THE SAME AS THE URL IN YAML FILE
-STOP_DATE = datetime.now() - timedelta(days=90)
+STOP_DATE = datetime.now() - timedelta(days=400)
 
 FOOD_KEYWORD = ['meat', 'pie', 'vegemite', 'brunch', 'parma', 'seafood']
 DRINK_KEYWORD = ['beer','wine', 'coffee', 'shiraz']
@@ -152,12 +152,12 @@ class BackfillHarvester:
 
         results = []
         new_max_id = {}
-        hit_limit = False
         for instance in self.mastodon_instance:
             try:
                 logger.info(f"[Mastodon] Start fetching data from {instance}")
                 if instance not in new_max_id:
                     new_max_id[instance] = {}
+                
                 for q in TARGET_TAGS:
                     # Implementation for fetching Mastodon data would go here
                     response = requests.get(
@@ -168,13 +168,15 @@ class BackfillHarvester:
                     )
                     response.raise_for_status()
                     posts = response.json()
-
+        
                     for post in posts:
                         new_max_id[instance][q] = post['id']
                         p_date = datetime.strptime(post['created_at'], '%Y-%m-%dT%H:%M:%S.%fZ')
                         if p_date < STOP_DATE:
-                            hit_limit = True
+                            logger.info(f"[Mastodon] Find post created at {p_date} before {STOP_DATE}")
                             break
+                        logger.info(f"[Mastodon] Find post created at {p_date} after {STOP_DATE}")
+
                         # 1. Clean the post into pure text
                         matched_city = "Australia"
                         soup = BeautifulSoup(post['content'], 'html.parser')
@@ -205,6 +207,7 @@ class BackfillHarvester:
                 logger.error(f"[Error] Failed fetching data from {instance}: {e}")
                 continue
 
+        logger.info(f"[Mastodon] Totally Fetched {len(results)} posts. ")
         return results, new_max_id
         
     def get_bs_token(self):
@@ -232,12 +235,11 @@ class BackfillHarvester:
 
         results = []
         next_cursor = {}
-        hit_limit = False
         
 
         for q in TARGET_TAGS:
             try:
-                logger.info(f"[BlueSky] Start fetchin tags: {q}")
+                logger.info(f"[BlueSky] Start fetching tags: {q}")
                 params = {"q":q, "limit": 20}
                 if cursor:
                     params["cursor"] = cursor[q]
@@ -246,7 +248,6 @@ class BackfillHarvester:
                 data = res.json()
                 posts = data.get("posts", []) 
                 next_cursor[q] = data.get("cursor")
-                logger.info(f"[BlueSky] Fetched {len(posts)} posts.")
 
                 for post in posts:
                     # 1. Clean the post into pure text
@@ -254,9 +255,9 @@ class BackfillHarvester:
                     clean_text = record.get('text', '')
                     raw_time = record.get('createdAt', STOP_DATE.isoformat())
                     p_date = datetime.strptime(raw_time[:19], '%Y-%m-%dT%H:%M:%S')
-
+                    logger.info(f"[BlueSky] Find post created at {p_date}")
                     if p_date < STOP_DATE:
-                        hit_limit = True
+                        logger.info(f"[BlueSky] Find post created at {p_date} before {STOP_DATE}")
                         break
 
                     # 2. Match cities and topics
@@ -265,6 +266,7 @@ class BackfillHarvester:
                         if city.lower() in clean_text.lower():
                             matched_city = city
                             break
+                    logger.info(f"[BlueSky] Find post created at {p_date} after {STOP_DATE} from {matched_city}")
                     if matched_city == "Australia":
                         continue
                     
