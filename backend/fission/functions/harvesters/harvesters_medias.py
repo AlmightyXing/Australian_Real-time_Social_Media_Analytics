@@ -240,8 +240,8 @@ class DataHarvester:
                         if city.lower() in clean_text.lower():
                             matched_city = city
                             break
-                    # if matched_city == "Australia":
-                    #     continue
+                    if matched_city == "Australia":
+                        continue
                     
                     # 3. Standardize the output
                     standardized_entry = self.standerdizer.format_standerdization(
