@@ -2,9 +2,20 @@
 
 ## Versioning
 
-- Base path: `/api/v1`
+There are currently two backend surfaces in the repository:
 
-## Notebook-Facing Endpoints
+- Original starter backend: base path `/api/v1`, implemented under `backend/src/app`.
+- Newer Elasticsearch-backed notebook API: base path `/api`, implemented under `backend/API/app.py`.
+
+The frontend notebooks should call the FastAPI service URL, for example:
+
+```text
+http://127.0.0.1:8000
+```
+
+They should not call the Elasticsearch URL directly, for example `https://127.0.0.1:9200`.
+
+## Original Starter Notebook-Facing Endpoints
 
 - `GET /health`
   - service health indicator
@@ -32,6 +43,31 @@
   - supported `mode`: `stream`, `batch`
 
 These endpoints currently use local sample data and placeholder ElasticSearch query shapes so backend development already reflects the current food/drink analytics scenario before full ES integration is wired in.
+
+## Current Elasticsearch-Backed Notebook API
+
+The newer `backend/API/app.py` exposes:
+
+- `GET /api/dataframe`
+  - returns social food post records as JSON rows for notebook dataframe analysis
+- `GET /api/top-foods`
+  - returns top food terms and counts
+  - query params: `limit`
+- `GET /api/platform-summary`
+  - returns post counts by platform
+- `GET /api/sentiment`
+  - returns sentiment score, sentiment label, platform, and city fields
+
+This API expects Elasticsearch connection settings from environment variables:
+
+```text
+ES_URL
+ES_USER
+ES_PASSWORD
+ES_INDEX_NAME
+```
+
+The current default social index used by this API is `social_food_posts`.
 
 ## Notebook Expectations
 

@@ -139,6 +139,12 @@ source .venv/bin/activate
 pip install -e backend[dev]
 ```
 
+The latest Elasticsearch-backed notebook API under `backend/API/` can be installed with:
+
+```bash
+pip install -r backend/API/requirements.txt
+```
+
 ### 4. Run the backend locally
 
 ```bash
@@ -146,6 +152,20 @@ uvicorn app.main:app --app-dir backend/src --reload
 ```
 
 The starter API will be available at `http://localhost:8000`, with OpenAPI docs at `http://localhost:8000/docs`.
+
+The newer notebook-facing API that reads from Elasticsearch can be started with:
+
+```bash
+uvicorn app:app --app-dir backend/API --reload
+```
+
+For this API, the notebook base URL should point to the FastAPI service, for example:
+
+```text
+http://127.0.0.1:8000
+```
+
+Do not point the notebook to the Elasticsearch port `9200`; Elasticsearch is used by the backend, not directly by the notebook.
 
 Local development is the right first step for now. For the assignment, the final system should also run on the cloud / NeCTAR environment, but the backend API contract and notebook integration can and should be developed locally first.
 
@@ -174,7 +194,13 @@ The backend is intended to sit between ElasticSearch and the Jupyter Notebook fr
 jupyter notebook frontend/
 ```
 
-Start by testing the notebook against the local backend. Once the backend contract is stable, the same notebook can later point to the cloud-hosted API base URL.
+Start by testing the notebook against the local backend. Once the backend contract is stable, the same notebook can later point to the cloud-hosted FastAPI base URL.
+
+Current frontend notebooks include:
+
+- `frontend/frontend_starter.ipynb`: original starter notebook for the `/api/v1` sample backend.
+- `frontend/frontend_starter-Xiaohan.ipynb`: presentation-style notebook for the newer `/api` Elasticsearch-backed API.
+- `frontend/frontend_traffic_zijun.ipynb`: traffic/public-transport exploratory notebook for Zijun's frontend section.
 
 ## Testing
 
