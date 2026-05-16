@@ -115,7 +115,7 @@ def get_dataframe():
     cols = [
         "platform", "source", "post_id", "text", "created_at", "city",
         "food_terms", "drink_terms", "all_terms","sentiment_score", "sentiment_label",
-        "min_temperature", "max_temperature", "rainfall"
+        "like_count", "reply_count", "min_temperature", "max_temperature", "rainfall"
     ]
     df = df[[c for c in cols if c in df.columns]].fillna("none")
 
