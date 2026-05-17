@@ -60,3 +60,30 @@ DATA_ENDPOINT = f"{API_BASE_URL}/api/dataframe"
 ```
 
 For cloud deployment, replace `API_BASE_URL` with the deployed FastAPI address.
+
+## Docker
+
+Build the notebook-facing API image from the repository root:
+
+```powershell
+docker build -t backend-api:dev -f backend/API/Dockerfile .
+```
+
+Run locally with Elasticsearch configuration:
+
+```powershell
+docker run --rm -p 8000:8000 `
+  -e ES_URL="https://host.docker.internal:9200" `
+  -e ES_USER="elastic" `
+  -e ES_PASSWORD="<password>" `
+  -e ES_INDEX_NAME="social_food_posts" `
+  backend-api:dev
+```
+
+In Kubernetes, use the in-cluster Elasticsearch URL:
+
+```text
+https://elasticsearch-es-http.elastic.svc.cluster.local:9200
+```
+
+and provide credentials through the `backend-api-es-secret` Kubernetes Secret.

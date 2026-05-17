@@ -15,7 +15,22 @@ spec:
     spec:
       containers:
         - name: backend-api
-          image: backend-api:dev
+          image: registry.gitlab.unimelb.edu.au/xchen4347/COMP90024_team_18/backend-api:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
-
+          envFrom:
+            - secretRef:
+                name: backend-api-es-secret
+          readinessProbe:
+            httpGet:
+              path: /api/platform-summary
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            timeoutSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30

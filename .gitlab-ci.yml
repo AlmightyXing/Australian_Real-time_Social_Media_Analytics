@@ -27,15 +27,25 @@ test:
 
 build_backend_image:
   stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
   script:
-    - 'echo "Placeholder: build and push backend image from backend/Dockerfile"'
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - >-
+      /kaniko/executor
+      --context "$CI_PROJECT_DIR"
+      --dockerfile "$CI_PROJECT_DIR/backend/API/Dockerfile"
+      --destination "$CI_REGISTRY_IMAGE/backend-api:$CI_COMMIT_SHA"
+      --destination "$CI_REGISTRY_IMAGE/backend-api:latest"
   rules:
     - if: $CI_COMMIT_BRANCH
 
 deploy_k8s:
   stage: deploy
   script:
-    - 'echo "Placeholder: deploy manifests from backend/kubernetes"'
+    - 'echo "Apply backend/kubernetes manifests from a machine with kubectl and kubeconfig access."'
   when: manual
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
