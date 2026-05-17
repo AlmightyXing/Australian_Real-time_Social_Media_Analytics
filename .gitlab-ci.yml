@@ -33,12 +33,13 @@ build_backend_image:
   script:
     - mkdir -p /kaniko/.docker
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - export BACKEND_IMAGE="$(echo "$CI_REGISTRY_IMAGE/backend-api" | tr '[:upper:]' '[:lower:]')"
     - >-
       /kaniko/executor
       --context "$CI_PROJECT_DIR"
       --dockerfile "$CI_PROJECT_DIR/backend/API/Dockerfile"
-      --destination "$CI_REGISTRY_IMAGE/backend-api:$CI_COMMIT_SHA"
-      --destination "$CI_REGISTRY_IMAGE/backend-api:latest"
+      --destination "$BACKEND_IMAGE:$CI_COMMIT_SHA"
+      --destination "$BACKEND_IMAGE:latest"
   rules:
     - if: $CI_COMMIT_BRANCH
 

@@ -21,7 +21,7 @@ Namespace: big-data-analytics
 The deployment expects a container image:
 
 ```text
-registry.gitlab.unimelb.edu.au/xchen4347/COMP90024_team_18/backend-api:latest
+registry.gitlab.unimelb.edu.au/xchen4347/comp90024_team_18/backend-api:latest
 ```
 
 and a Kubernetes Secret named:
