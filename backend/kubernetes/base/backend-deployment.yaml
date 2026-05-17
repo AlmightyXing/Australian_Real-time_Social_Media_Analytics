@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend-api
-          image: registry.gitlab.unimelb.edu.au/xchen4347/comp90024_team_18/backend-api:latest
+          image: registry.gitlab.unimelb.edu.au:5005/xchen4347/comp90024_team_18/backend-api:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
