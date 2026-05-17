@@ -38,6 +38,8 @@ build_backend_image:
       /kaniko/executor
       --context "$CI_PROJECT_DIR"
       --dockerfile "$CI_PROJECT_DIR/backend/API/Dockerfile"
+      --custom-platform linux/amd64
+      --single-snapshot
       --destination "$BACKEND_IMAGE:$CI_COMMIT_SHA"
       --destination "$BACKEND_IMAGE:latest"
   rules:
