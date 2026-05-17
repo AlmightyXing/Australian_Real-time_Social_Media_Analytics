@@ -13,6 +13,8 @@ spec:
       labels:
         app: backend-api
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-pull
       containers:
         - name: backend-api
           image: registry.gitlab.unimelb.edu.au:5005/xchen4347/comp90024_team_18/backend-api:latest

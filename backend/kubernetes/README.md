@@ -51,6 +51,17 @@ kubectl create secret generic backend-api-es-secret \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
+For private GitLab Container Registry access, create an image pull secret in the same namespace:
+
+```bash
+kubectl create secret docker-registry gitlab-registry-pull \
+  -n big-data-analytics \
+  --docker-server=registry.gitlab.unimelb.edu.au:5005 \
+  --docker-username='<deploy-token-username>' \
+  --docker-password='<deploy-token-password>' \
+  --docker-email='unused@example.com'
+```
+
 Apply the manifests:
 
 ```bash
