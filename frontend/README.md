@@ -1,59 +1,42 @@
 # Frontend
 
-This folder is reserved for the Jupyter Notebook frontend required by the assignment.
+The frontend for the assignment is a Jupyter Notebook interface. It consumes FastAPI REST endpoints and does not connect directly to Elasticsearch.
 
-Suggested contents:
+## Notebooks
 
-- exploratory notebooks
-- API consumption examples
-- charts and comparative analysis
-- presentation-ready result notebooks
+- `frontend_starter-Xiaohan.ipynb` - final integrated presentation notebook. It includes the main food/drink, sentiment, weather, city, platform, time trend, and Melbourne free-transport analyses.
+- `frontend_traffic_zijun.ipynb` - development/reference notebook for the Melbourne public-transport/free-transport analysis.
 
-The notebook should consume backend REST endpoints rather than directly embedding backend business logic or directly coupling itself to ElasticSearch.
+The old `/api/v1` starter notebook has been removed to keep the final frontend folder focused.
 
-## Local-First Workflow
+## Run
 
-The recommended development flow is:
+Start or port-forward the FastAPI backend so it is available at:
 
-1. run the backend locally
-2. point the notebook to the active FastAPI base URL
-3. build charts and analysis against the REST API
-4. later switch the notebook base URL to the deployed cloud backend
-
-This keeps the notebook stable even when the backend moves from mock data to ElasticSearch-backed responses.
-
-For the latest Elasticsearch-backed API in `backend/API/app.py`, start the backend with:
-
-```powershell
-uvicorn app:app --app-dir backend/API --reload
+```text
+http://127.0.0.1:8000
 ```
 
-Then set the notebook base URL to:
+Then open:
+
+```powershell
+jupyter notebook frontend
+```
+
+The notebooks expect:
 
 ```python
 API_BASE_URL = "http://127.0.0.1:8000"
 ```
 
-The notebook should not use `https://127.0.0.1:9200` as its API base URL. Port `9200` is the Elasticsearch port; notebooks should call FastAPI endpoints instead.
+Do not set `API_BASE_URL` to the Elasticsearch port `9200`; notebooks should call FastAPI endpoints such as `/api/dataframe`.
 
-## Current Starter Scenario
+## Report Charts
 
-The notebook starter is now aligned with the current backend food/drink analytics prototype. It includes starter calls for:
+Some notebook cells save local chart images such as `chart10a_transport_volume.png`. These files are for report writing only and are ignored by Git via:
 
-- dataset discovery
-- analytics capabilities discovery
-- summary metrics
-- top terms
-- term sentiment ranking
-- trend charting
-- platform comparison
+```text
+frontend/chart*.png
+```
 
-This gives the frontend a concrete local workflow even before the cloud deployment is finalised.
-
-## Current Notebooks
-
-- `frontend_starter.ipynb`: older starter notebook that calls the original `/api/v1` sample backend.
-- `frontend_starter-Xiaohan.ipynb`: broader presentation notebook that calls the newer `/api` endpoints.
-- `frontend_traffic_zijun.ipynb`: Zijun's traffic/public-transport analysis notebook. It uses `/api/dataframe` and explores whether traffic or public transport related discussion overlaps with food, restaurant, and sentiment patterns.
-
-Because multiple teammates are working on the frontend, each person should preferably develop their section in a clearly named notebook first, then merge polished cells into the final presentation notebook after the team agrees on structure.
+Do not commit generated chart images unless the team intentionally decides to include report assets.

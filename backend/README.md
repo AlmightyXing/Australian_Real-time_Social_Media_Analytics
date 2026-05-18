@@ -1,71 +1,51 @@
-# Backend Service
+# Backend
 
-This folder contains the backend source code for the assignment, including the RESTful API, future data harvesters, analytics logic, Fission assets, and Kubernetes deployment manifests.
+This folder contains backend services and deployment assets for the assignment.
 
-## Design Goals
+## Active Components
 
-- clean route / service separation
-- environment-driven configuration
-- simple test entry point
-- easy future integration with ElasticSearch and Fission
-- stable JSON contracts for the Jupyter Notebook frontend
+- `API/` - FastAPI service used by the Jupyter Notebook frontend. This is the current notebook-facing API backed by Elasticsearch.
+- `fission/` - Fission functions, requirements, and specs for data harvesting and ingestion.
+- `kubernetes/` - Kubernetes manifests for the backend API deployment.
+- `src/` - earlier local API scaffold retained for tests and reference.
 
-## Planned Stack
+## Notebook-Facing API
 
-- Python 3.11+
-- FastAPI
-- Uvicorn
-- Pytest
+The active frontend API is in:
 
-## Folder Notes
+```text
+backend/API/app.py
+```
 
-- `src/`: API application code
-- `fission/`: stream ingestion placeholders
-- `kubernetes/`: deployment manifests
+It reads from Elasticsearch and exposes:
 
-## Current API Direction
+- `GET /api/dataframe`
+- `GET /api/top-foods`
+- `GET /api/platform-summary`
+- `GET /api/sentiment`
 
-The starter backend now exposes notebook-facing endpoints for:
+Run locally:
 
-- dataset catalog discovery
-- analytics capabilities discovery
-- summary analytics
-- top terms ranking
-- term sentiment ranking
-- simple trend series for charts
-- platform comparison views
-- ingestion job registration placeholders
+```powershell
+python -m pip install -r backend\API\requirements.txt
+uvicorn app:app --app-dir backend/API --reload
+```
 
-These responses currently use local sample data aligned with the current food/drink scenario, so frontend notebook work can begin before ElasticSearch integration is ready. The service layer also includes placeholder ElasticSearch query-shape builders so later integration has a clearer seam.
+Required environment variables:
 
-## Current Supported Platforms
+```powershell
+$env:ES_URL="https://127.0.0.1:9200"
+$env:ES_USER="elastic"
+$env:ES_PASSWORD="<password>"
+$env:ES_INDEX_NAME="social_food_posts"
+```
 
-The analytics endpoints currently validate `platform` against:
+## Deployment
 
-- `reddit`
-- `mastodon`
-- `bluesky`
-- `gdelt`
+The API is packaged using `backend/API/Dockerfile` and deployed through Kubernetes resources in `backend/kubernetes/`.
 
-This list matches the main data sources named in the assignment. It is a current contract choice, not a permanent hard limit, and can be updated later when the team finalises the real data pipeline.
+See:
 
-## Recommended Next Step
-
-Develop and validate the backend locally first:
-
-1. run the FastAPI service on your laptop
-2. confirm the Jupyter Notebook can call the REST endpoints
-3. replace mock/sample responses with ElasticSearch-backed queries
-4. deploy the same service to the cloud / Kubernetes environment
-
-This matches the assignment workflow well: local development for speed, cloud deployment for final integration and demonstration.
-
-## Current Validation and Quality Checks
-
-The backend currently includes:
-
-- response schemas for notebook-facing JSON
-- parameter validation for analytics filters
-- clear error responses for unsupported metrics
-- payload validation for ingestion job creation
-- automated tests for health, datasets, analytics, and ingestion endpoints
+- `backend/API/README.md`
+- `backend/kubernetes/README.md`
+- `backend/fission/README.md`

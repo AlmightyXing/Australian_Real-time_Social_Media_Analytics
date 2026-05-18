@@ -1,238 +1,156 @@
-# Big Data Analytics on the Cloud
+# COMP90024 Team 18 - Big Data Analytics on the Cloud
 
-COMP90024 Assignment 2 repository for a cloud-based business analytics project. The current team direction is to study how Australian social media discussions about food and drinks can support restaurant business decision-making, using Fission, ElasticSearch, a RESTful backend API, and a Jupyter Notebook frontend.
+This repository contains Team 18's COMP90024 Assignment 2 system for Australian food and drink social media analytics on the NeCTAR Research Cloud.
 
-## Assignment Alignment
+The system harvests and stores Australia-related food/drink discussion from BlueSky, Mastodon, and GDELT, enriches records with sentiment and weather context, stores the processed records in Elasticsearch, exposes notebook-facing REST endpoints through FastAPI, and presents analytics through Jupyter Notebook.
 
-This repository is organised to support the required project elements:
+## Current System
 
-- GitLab repository workflow
-- backend source code
-- Jupyter Notebook frontend
-- ElasticSearch for data management and analytics
-- Fission for stream processing and ingestion
-- Kubernetes deployment assets
-- RESTful backend API exposed to the notebook frontend
-- no frontend authentication or authorization
-- README with installation, run, test, and code layout guidance
+- **Frontend:** Jupyter Notebook analytics in `frontend/`
+- **API:** FastAPI notebook-facing service in `backend/API/`
+- **Cloud deployment:** Docker image deployed through Kubernetes manifests in `backend/kubernetes/`
+- **Streaming / ingestion:** Fission functions and specs in `backend/fission/`
+- **Database:** Elasticsearch mapping, queries, and helper scripts in `database/`
+- **Testing:** API contract and health tests in `test/`
+- **Documentation:** architecture and API notes in `docs/`
 
-## Current Project Direction
+## Main Data Sources
 
-The team is currently working around the following main question:
+- BlueSky
+- Mastodon
+- GDELT
+- Bureau of Meteorology weather data used for weather-aware analysis
 
-```text
-How can Australian social media discussions about food and drinks support business decision-making?
-```
-
-The business framing is a hypothetical team planning to open or operate a food and beverage business in Australia. The project aims to use social media data and related external data to support decisions such as:
-
-- product selection
-- promotion priorities
-- platform monitoring
-- city or area positioning
-- menu and product mix design
-
-The current high-level analysis flow is:
-
-1. Market attention scan
-2. Consumer sentiment analysis
-3. Platform difference analysis
-4. Weather impact analysis
-5. Actionable business insight synthesis
-
-At this stage, the root README records the shared project direction only. Detailed module-level instructions should be maintained by the teammates responsible for those modules.
-
-## Recommended Repository Name
-
-The assignment asks for:
+The active Elasticsearch social-media index is:
 
 ```text
-COMP90024_team_<team number>
+social_food_posts
 ```
-
-This local folder can be renamed later when your team number is confirmed.
 
 ## Repository Layout
 
-This follows the structure recommended in the assignment, with a few small subfolders inside `backend/` for Fission and Kubernetes assets.
-
 ```text
 .
-|-- frontend/               # Jupyter Notebook frontend
-|-- backend/                # APIs, harvesters, analytics, deployment-related backend assets
-|-- test/                   # Automated backend tests
-|-- database/               # ElasticSearch mappings, templates, queries
-|-- data/                   # Small checked-in sample data if needed
-|-- docs/                   # Architecture notes, report assets, project documentation
-|-- llm/                    # Optional LLM usage documentation
-|-- scripts/                # Small helper scripts
-|-- README.md
-`-- .gitlab-ci.yml
+|-- frontend/               # Jupyter Notebook frontend and analysis notebooks
+|-- backend/API/            # FastAPI service used by the frontend notebook
+|-- backend/fission/        # Fission functions, triggers, and specs
+|-- backend/kubernetes/     # Kubernetes manifests for the backend API
+|-- backend/src/            # earlier local API scaffold and tests
+|-- database/               # Elasticsearch mapping, queries, and scripts
+|-- data/                   # small sample data only
+|-- docs/                   # architecture and API documentation
+|-- llm/                    # LLM usage notes if included in final submission
+|-- scripts/                # helper scripts
+|-- test/                   # automated tests
+`-- README.md
 ```
 
-## Team-Friendly Split
+## Local Setup
 
-One reasonable 5-person split is:
-
-1. `backend/src/`: RESTful API routes, service layer, API contract
-2. `frontend/`: notebook visualisations and backend consumption
-3. `database/`: ElasticSearch index design, templates, query experiments
-4. `backend/fission/`: stream ingestion functions and triggers
-5. `backend/kubernetes/` plus CI: deployment manifests and release flow
-
-## Analytics Scope
-
-The current planned analysis dimensions are:
-
-- most frequently discussed food and drink terms
-- positive and negative sentiment associated with those terms
-- cross-platform discussion differences
-- weather-related influence on discussion patterns and sentiment
-- business-facing insight generation from the combined results
-
-Representative analysis questions include:
-
-1. What foods and drinks are discussed most frequently on Australian social media?
-2. Which food and drink terms are associated with the most positive or negative sentiment?
-3. How do food and drink discussions differ across social media platforms?
-4. How do weather conditions influence food and drink discussions and sentiment in Australia?
-5. What actionable business insights can be derived from these patterns for food and beverage businesses in Australia?
-
-Planned data sources currently include:
-
-- Reddit
-- Mastodon
-- BlueSky
-- GDELT
-- weather data such as BOM data if integrated by the team
-
-## Quick Start
-
-### 1. Initialize Git
-
-```bash
-git init
-git branch -M main
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-Windows PowerShell:
+Create and activate a Python virtual environment:
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-macOS / Linux:
+Install the notebook-facing API dependencies:
 
-```bash
-source .venv/bin/activate
+```powershell
+python -m pip install -r backend\API\requirements.txt
+python -m pip install notebook pandas matplotlib seaborn plotly wordcloud scipy requests
 ```
 
-### 3. Install backend dependencies
+## Run the Notebook-Facing API Locally
 
-```bash
-pip install -e backend[dev]
+Set Elasticsearch connection variables:
+
+```powershell
+$env:ES_URL="https://127.0.0.1:9200"
+$env:ES_USER="elastic"
+$env:ES_PASSWORD="<password>"
+$env:ES_INDEX_NAME="social_food_posts"
 ```
 
-The latest Elasticsearch-backed notebook API under `backend/API/` can be installed with:
+Start FastAPI:
 
-```bash
-pip install -r backend/API/requirements.txt
-```
-
-### 4. Run the backend locally
-
-```bash
-uvicorn app.main:app --app-dir backend/src --reload
-```
-
-The starter API will be available at `http://localhost:8000`, with OpenAPI docs at `http://localhost:8000/docs`.
-
-The newer notebook-facing API that reads from Elasticsearch can be started with:
-
-```bash
+```powershell
 uvicorn app:app --app-dir backend/API --reload
 ```
 
-For this API, the notebook base URL should point to the FastAPI service, for example:
+The local API base URL is:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-Do not point the notebook to the Elasticsearch port `9200`; Elasticsearch is used by the backend, not directly by the notebook.
+The notebook should call FastAPI, not Elasticsearch directly. Do not use port `9200` as the notebook API base URL.
 
-Local development is the right first step for now. For the assignment, the final system should also run on the cloud / NeCTAR environment, but the backend API contract and notebook integration can and should be developed locally first.
+## Run the Frontend Notebook
 
-The current notebook-facing backend prototype supports these platform values in analytics queries:
-
-- `reddit`
-- `mastodon`
-- `bluesky`
-- `gdelt`
-
-These align with the assignment's main social and news data sources. The list can be expanded later if the team agrees on additional sources or a refined data model.
-
-The current starter backend is already aligned with the food/drink business-analysis direction. It exposes starter analytics endpoints for:
-
-- top mentioned terms
-- term sentiment ranking
-- summary metrics
-- cross-platform comparison
-- weather-aware expansion hooks for future integration
-
-The backend is intended to sit between ElasticSearch and the Jupyter Notebook frontend, so the notebook consumes RESTful JSON responses rather than querying raw storage directly.
-
-### 5. Open the Jupyter frontend
-
-```bash
-jupyter notebook frontend/
+```powershell
+jupyter notebook frontend
 ```
 
-Start by testing the notebook against the local backend. Once the backend contract is stable, the same notebook can later point to the cloud-hosted FastAPI base URL.
+Primary notebooks:
 
-Current frontend notebooks include:
+- `frontend/frontend_starter-Xiaohan.ipynb` - final integrated presentation notebook with saved outputs.
+- `frontend/frontend_traffic_zijun.ipynb` - Zijun's transport/free-public-transport analysis notebook retained as a development/reference notebook.
 
-- `frontend/frontend_starter.ipynb`: original starter notebook for the `/api/v1` sample backend.
-- `frontend/frontend_starter-Xiaohan.ipynb`: presentation-style notebook for the newer `/api` Elasticsearch-backed API.
-- `frontend/frontend_traffic_zijun.ipynb`: traffic/public-transport exploratory notebook for Zijun's frontend section.
+Generated chart images such as `frontend/chart*.png` are ignored by Git and should be used only as local report assets.
+
+## Cloud API Deployment
+
+The backend API is containerised with Docker and deployed to Kubernetes.
+
+Build image locally:
+
+```powershell
+docker build -t backend-api:dev -f backend/API/Dockerfile .
+```
+
+The GitLab registry image used by Kubernetes is:
+
+```text
+registry.gitlab.unimelb.edu.au:5005/xchen4347/comp90024_team_18/backend-api:latest
+```
+
+Apply Kubernetes manifests:
+
+```powershell
+kubectl apply -k backend/kubernetes/overlays/dev
+```
+
+Test through port-forward:
+
+```powershell
+kubectl port-forward service/backend-api-service -n big-data-analytics 8000:8000
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000/api/platform-summary
+```
+
+## API Endpoints Used by the Notebook
+
+- `GET /api/dataframe`
+- `GET /api/top-foods?limit=10`
+- `GET /api/platform-summary`
+- `GET /api/sentiment`
 
 ## Testing
 
-Run the backend test suite with:
+Run tests with:
 
-```bash
+```powershell
 pytest test
 ```
 
-The repository currently includes backend tests for the local starter API contract.
+## Submission Notes
 
-Current backend validation also includes:
-
-- request parameter validation for analytics endpoints
-- supported platform / metric discovery through `GET /api/v1/analytics/capabilities`
-- ingestion payload validation
-- contract tests for notebook-facing API responses
-- local sample-data-backed analytics responses aligned with the current food/drink scenario
-
-## Notes for the Final Submission
-
-- Set the GitLab repository to `private`
-- Add the teaching team with `developer` or `maintainer` access when instructed
-- Keep the repository clean: no `__pycache__`, `.idea`, `node_modules`, or similar generated files
-- Share the cluster kubeconfig with the required naming format once your cluster is stable
-- Add team member details to the final report and project file headers before submission
-
-## What Is Still Placeholder-Only
-
-- finalised project-wide topic confirmation in every module README
-- fully aligned production data schema across Fission, ElasticSearch, backend, and notebook layers
-- weather-data integration and joining logic
-- production-ready Kubernetes deployment and cloud demo flow
-- final notebook storytelling, charts, and business recommendations
-- final report, demo material, and LLM usage records
+- Keep the repository private and add the teaching team as instructed.
+- Do not commit credentials, kubeconfig files, `.env` files, virtual environments, caches, or generated chart images.
+- Keep notebooks with outputs for review/presentation unless the team decides to clear outputs immediately before final packaging.
+- Include the final report PDF and video link according to the assignment instructions.
