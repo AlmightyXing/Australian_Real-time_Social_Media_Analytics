@@ -2,12 +2,11 @@
 
 The frontend for the assignment is a Jupyter Notebook interface. It consumes FastAPI REST endpoints and does not connect directly to Elasticsearch.
 
-## Notebooks
+## Notebook
 
-- `frontend_starter-Xiaohan.ipynb` - final integrated presentation notebook. It includes the main food/drink, sentiment, weather, city, platform, time trend, and Melbourne free-transport analyses.
-- `frontend_traffic_zijun.ipynb` - development/reference notebook for the Melbourne public-transport/free-transport analysis.
+- `frontend_starter.ipynb` - final integrated presentation notebook. It includes the main food/drink, sentiment, weather, city, platform, time trend, and Melbourne free-transport analyses.
 
-The old `/api/v1` starter notebook has been removed to keep the final frontend folder focused.
+Older individual/starter notebooks have been removed to keep the final frontend folder focused.
 
 ## Run
 

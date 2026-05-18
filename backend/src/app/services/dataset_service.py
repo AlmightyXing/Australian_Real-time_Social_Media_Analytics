@@ -9,7 +9,7 @@ class DatasetService:
             items=[
                 DatasetItem(
                     id="australia-food-drink-posts",
-                    platform="reddit",
+                    platform="bluesky",
                     description="Food and drink related social posts linked to Australia for analytics and sentiment comparison.",
                     update_mode="stream",
                     example_topics=["coffee", "bubble tea", "pizza"],
@@ -17,7 +17,7 @@ class DatasetService:
                 DatasetItem(
                     id="cross-platform-food-drink",
                     platform="mastodon",
-                    description="Cross-platform social posts from Reddit, Mastodon, and BlueSky for food/drink term analytics.",
+                    description="Cross-platform records from BlueSky, Mastodon, and GDELT for food/drink term analytics.",
                     update_mode="stream",
                     example_topics=["burger", "chips", "iced coffee"],
                 ),

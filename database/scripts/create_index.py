@@ -8,7 +8,7 @@ from elasticsearch import Elasticsearch
 ES_URL = os.getenv("ES_URL", "https://127.0.0.1:9200")
 ES_USER = os.getenv("ES_USER")
 ES_PASSWORD = os.getenv("ES_PASSWORD")
-INDEX_NAME = os.getenv("ES_INDEX_NAME", "australia_food_drink_posts")
+INDEX_NAME = os.getenv("ES_INDEX_NAME", "social_food_posts")
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 MAPPING_FILE = BASE_DIR / "mappings" / "social_food_posts_mapping.json"

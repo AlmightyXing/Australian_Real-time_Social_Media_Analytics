@@ -92,10 +92,9 @@ The notebook should call FastAPI, not Elasticsearch directly. Do not use port `9
 jupyter notebook frontend
 ```
 
-Primary notebooks:
+Primary notebook:
 
-- `frontend/frontend_starter-Xiaohan.ipynb` - final integrated presentation notebook with saved outputs.
-- `frontend/frontend_traffic_zijun.ipynb` - Zijun's transport/free-public-transport analysis notebook retained as a development/reference notebook.
+- `frontend/frontend_starter.ipynb` - final integrated presentation notebook with saved outputs. It includes the food/drink, sentiment, weather, city, platform, time trend, and Melbourne free-public-transport analyses.
 
 Generated chart images such as `frontend/chart*.png` are ignored by Git and should be used only as local report assets.
 
