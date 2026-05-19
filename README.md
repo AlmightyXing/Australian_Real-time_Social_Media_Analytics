@@ -1,3 +1,13 @@
+<!--
+COMP90024 Assignment 2 - Team 18
+Team members:
+- Xingyu Chen - 1690300
+- Junwei Huang - 1696246
+- Zijun Xing - 1659029
+- Chenbing Zhao - 1681927
+- Xiaohan Deng - 1166088
+-->
+
 # COMP90024 Team 18 - Big Data Analytics on the Cloud
 
 This repository contains Team 18's COMP90024 Assignment 2 system for Australian food and drink social media analytics on the NeCTAR Research Cloud.

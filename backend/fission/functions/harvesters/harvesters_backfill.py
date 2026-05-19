@@ -1,10 +1,11 @@
 """
-Team:COMP90024 Team 18
-Student1:Xingyu Chen - 1690300
-Student2:Junwei Huang- 1696246
-Student3:Name - ID
-Student4:Name - ID
-Student5:Name - ID
+COMP90024 Assignment 2 - Team 18
+Team members:
+- Xingyu Chen - 1690300
+- Junwei Huang - 1696246
+- Zijun Xing - 1659029
+- Chenbing Zhao - 1681927
+- Xiaohan Deng - 1166088
 """
 
 import logging

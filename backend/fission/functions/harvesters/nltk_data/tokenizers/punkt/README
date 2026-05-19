@@ -1,3 +1,13 @@
+<!--
+COMP90024 Assignment 2 - Team 18
+Team members:
+- Xingyu Chen - 1690300
+- Junwei Huang - 1696246
+- Zijun Xing - 1659029
+- Chenbing Zhao - 1681927
+- Xiaohan Deng - 1166088
+-->
+
 Pretrained Punkt Models -- Jan Strunk (New version trained after issues 313 and 514 had been corrected)
 
 Most models were prepared using the test corpora from Kiss and Strunk (2006). Additional models have
