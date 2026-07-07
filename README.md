@@ -1,18 +1,11 @@
-<!--
-COMP90024 Assignment 2 - Team 18
-Team members:
-- Xingyu Chen - 1690300
-- Junwei Huang - 1696246
-- Zijun Xing - 1659029
-- Chenbing Zhao - 1681927
-- Xiaohan Deng - 1166088
--->
 
 # COMP90024 Team 18 - Big Data Analytics on the Cloud
 
-This repository contains Team 18's COMP90024 Assignment 2 system for Australian food and drink social media analytics on the NeCTAR Research Cloud.
+This repository contains the backend of the system for Australian food and drink social media analytics on the NeCTAR Research Cloud.
 
 The system harvests and stores Australia-related food/drink discussion from BlueSky, Mastodon, and GDELT, enriches records with sentiment and weather context, stores the processed records in Elasticsearch, exposes notebook-facing REST endpoints through FastAPI, and presents analytics through Jupyter Notebook.
+
+For privacy reasons, this repository only displays the backend-related code files I was personally responsible for, along with a general overview of the project framework.
 
 ## Current System
 
@@ -106,8 +99,6 @@ Primary notebook:
 
 - `frontend/frontend_starter.ipynb` - final integrated presentation notebook with saved outputs. It includes the food/drink, sentiment, weather, city, platform, time trend, and Melbourne free-public-transport analyses.
 
-Generated chart images such as `frontend/chart*.png` are ignored by Git and should be used only as local report assets.
-
 ## Cloud API Deployment
 
 The backend API is containerised with Docker and deployed to Kubernetes.
@@ -156,10 +147,3 @@ Run tests with:
 ```powershell
 pytest test
 ```
-
-## Submission Notes
-
-- Keep the repository private and add the teaching team as instructed.
-- Do not commit credentials, kubeconfig files, `.env` files, virtual environments, caches, or generated chart images.
-- Keep notebooks with outputs for review/presentation unless the team decides to clear outputs immediately before final packaging.
-- Include the final report PDF and video link according to the assignment instructions.
